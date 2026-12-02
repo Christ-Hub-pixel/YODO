@@ -1,17 +1,17 @@
 export const CATEGORY_META = {
-  tshirt: {
-    id: "tshirt",
-    label: "T-shirts",
-    kicker: "Coton épais 280g · 10 000 F CFA"
+  "tshirt": {
+    "id": "tshirt",
+    "label": "T-shirts",
+    "kicker": "Coton épais 280g · 10 000 F CFA"
   },
-  longsleeve: {
-    id: "longsleeve",
-    label: "Manches Longues",
-    kicker: "Jersey lourd · 15 000 F CFA"
+  "longsleeve": {
+    "id": "longsleeve",
+    "label": "Manches Longues",
+    "kicker": "Jersey lourd · 15 000 F CFA"
   }
 };
 
-export const CATEGORY_ORDER = ["tshirt", "longsleeve"];
+export const CATEGORY_ORDER = ["tshirt","longsleeve"];
 
 export const PRODUCTS = {
   "tee-yodoland-abidjan": {
@@ -29,6 +29,7 @@ export const PRODUCTS = {
     "color": "#ffffff",
     "category": "tshirt",
     "streetwear": true,
+    "inStock": true,
     "audiences": [
       "homme",
       "femme"
