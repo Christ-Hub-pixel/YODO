@@ -285,8 +285,8 @@ logoutBtn?.addEventListener("click", async () => {
 });
 
 async function bootstrap() {
-  if (params.get("mode") === "login") setAuthMode("login");
-  else setAuthMode("register");
+  if (params.get("mode") === "register") setAuthMode("register");
+  else setAuthMode("login");
 
   try {
     const res = await fetch("/api/customer-auth", {
