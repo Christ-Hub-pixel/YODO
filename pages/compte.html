@@ -36,8 +36,9 @@
       <section class="account-minimal-shell" id="account-auth-view">
         <div class="account-auth-card">
           <div class="account-card-brand">
-            <img src="../assets/images/logo-yodo-brand.jpg" alt="YODO">
-            <h1>Mon compte</h1>
+            <span class="account-card-kicker">YODO · ESPACE MEMBRE</span>
+            <h1 id="account-auth-heading">Connexion</h1>
+            <p class="account-card-sub" id="account-auth-sub">Accédez à vos commandes et à votre profil.</p>
           </div>
 
           <div class="account-mode-tabs" role="tablist">
@@ -47,18 +48,27 @@
 
           <form class="account-form" id="customer-login-form" novalidate>
             <label class="payment-field">
-              <span>E-mail ou identifiant</span>
+              <span>E-mail ou matricule</span>
               <input type="text" id="login-identifier" autocomplete="username" placeholder="vous@exemple.com" required>
             </label>
             <label class="payment-field">
               <span>Mot de passe</span>
-              <input type="password" id="login-password" autocomplete="current-password" placeholder="••••••••" required>
+              <div class="password-input-wrap">
+                <input type="password" id="login-password" autocomplete="current-password" placeholder="••••••••" required>
+                <button type="button" class="password-toggle-btn" data-toggle-password="login-password" aria-label="Afficher le mot de passe">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
             </label>
-            <p class="payment-feedback" id="login-feedback" role="alert" aria-live="polite"></p>
-            <button type="submit" class="button hero-cta checkout-button" id="login-submit-btn">
+            <p class="payment-feedback account-feedback" id="login-feedback" role="alert" aria-live="polite"></p>
+            <button type="submit" class="button hero-cta account-submit-btn" id="login-submit-btn">
               <span>Se connecter</span>
               <span aria-hidden="true">→</span>
             </button>
+            <p class="account-switch-hint">Nouveau chez YODO ? <button type="button" class="account-inline-switch" data-switch-mode="register">Créer un compte</button></p>
           </form>
 
           <form class="account-form" id="customer-register-form" novalidate hidden>
@@ -83,14 +93,31 @@
             </label>
             <label class="payment-field">
               <span>Mot de passe</span>
-              <input type="password" id="reg-password" autocomplete="new-password" placeholder="6 caractères minimum" required>
+              <div class="password-input-wrap">
+                <input type="password" id="reg-password" autocomplete="new-password" placeholder="6 caractères minimum" required>
+                <button type="button" class="password-toggle-btn" data-toggle-password="reg-password" aria-label="Afficher le mot de passe">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
             </label>
-            <p class="payment-feedback" id="reg-feedback" role="alert" aria-live="polite"></p>
-            <button type="submit" class="button hero-cta checkout-button" id="reg-submit-btn">
+            <p class="payment-feedback account-feedback" id="reg-feedback" role="alert" aria-live="polite"></p>
+            <button type="submit" class="button hero-cta account-submit-btn" id="reg-submit-btn">
               <span>Créer mon compte</span>
               <span aria-hidden="true">→</span>
             </button>
+            <p class="account-switch-hint">Déjà un compte ? <button type="button" class="account-inline-switch" data-switch-mode="login">Se connecter</button></p>
           </form>
+
+          <div class="account-card-foot">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            <span>Connexion sécurisée et données chiffrées</span>
+          </div>
         </div>
       </section>
 

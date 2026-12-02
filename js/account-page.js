@@ -52,17 +52,41 @@ regPhoneInput?.addEventListener("input", () => {
 });
 
 function setAuthMode(mode) {
-  const isRegister = mode !== "login";
+  const isRegister = mode === "register";
   tabRegisterBtn.classList.toggle("is-active", isRegister);
   tabRegisterBtn.setAttribute("aria-selected", String(isRegister));
   tabLoginBtn.classList.toggle("is-active", !isRegister);
   tabLoginBtn.setAttribute("aria-selected", String(!isRegister));
   registerForm.hidden = !isRegister;
   loginForm.hidden = isRegister;
+
+  const headingEl = document.querySelector("#account-auth-heading");
+  const subEl = document.querySelector("#account-auth-sub");
+  if (headingEl) headingEl.textContent = isRegister ? "Créer un compte" : "Connexion";
+  if (subEl) {
+    subEl.textContent = isRegister
+      ? "Inscrivez-vous en quelques secondes pour commander."
+      : "Accédez à vos commandes et à votre profil.";
+  }
 }
 
 tabRegisterBtn?.addEventListener("click", () => setAuthMode("register"));
 tabLoginBtn?.addEventListener("click", () => setAuthMode("login"));
+
+document.querySelectorAll("[data-switch-mode]").forEach((btn) => {
+  btn.addEventListener("click", () => setAuthMode(btn.dataset.switchMode));
+});
+
+document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const input = document.getElementById(btn.dataset.togglePassword);
+    if (!input) return;
+    const isPassword = input.type === "password";
+    input.type = isPassword ? "text" : "password";
+    btn.classList.toggle("is-visible", isPassword);
+    btn.setAttribute("aria-label", isPassword ? "Masquer le mot de passe" : "Afficher le mot de passe");
+  });
+});
 
 function redirectIfRequested() {
   if (nextTarget === "panier") {
