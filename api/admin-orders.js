@@ -7,7 +7,7 @@ import {
   sanitizePlainText
 } from "./_saspay.js";
 
-const ALLOWED_FULFILLMENT = new Set(["nouveau", "preparation", "expedie", "livre", "annule"]);
+const ALLOWED_FULFILLMENT = new Set(["nouveau", "preparation", "pret_retrait", "expedie", "livre", "annule"]);
 const SAFE_ORDER_KEY = /^[a-zA-Z0-9_-]{4,80}$/;
 
 function normalizePaymentStatus(raw) {
@@ -66,6 +66,7 @@ export default async function handler(req, res) {
                 amount: Number(session?.amount ?? session?.net_amount ?? 0),
                 currency: session?.currency || "XOF",
                 customerName: session?.customer_name || "Client YODO",
+                customerMatricule: meta.customer_matricule || "",
                 customerPhone: session?.customer_phone || "",
                 customerEmail: session?.customer_email || "",
                 operator: meta.preferred_operator || "",

@@ -444,7 +444,7 @@ function renderOrdersList() {
       const details = document.createElement("div");
       details.className = "admin-order-details";
       const line1 = document.createElement("div");
-      line1.textContent = `Client : ${order.customerName}${order.customerPhone ? ` · ${order.customerPhone}` : ""}${order.customerEmail ? ` · ${order.customerEmail}` : ""}`;
+      line1.textContent = `Client : ${order.customerName}${order.customerMatricule ? ` (${order.customerMatricule})` : ""}${order.customerPhone ? ` · ${order.customerPhone}` : ""}${order.customerEmail ? ` · ${order.customerEmail}` : ""}`;
       const line2 = document.createElement("div");
       line2.textContent = order.summary || "Articles YODO";
       const line3 = document.createElement("div");
@@ -458,6 +458,7 @@ function renderOrdersList() {
       [
         ["nouveau", "Statut : Nouveau"],
         ["preparation", "Statut : En préparation"],
+        ["pret_retrait", "Statut : Prête au retrait"],
         ["expedie", "Statut : Expédié"],
         ["livre", "Statut : Livré"],
         ["annule", "Statut : Annulé"]

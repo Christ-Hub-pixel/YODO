@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PRODUCTS } from "../js/products.js";
+import { readCustomerSession } from "./_customers.js";
 import {
   MAX_JSON_BYTES,
   UPSTREAM_TIMEOUT_MS,
@@ -133,6 +134,15 @@ export default async function handler(req, res) {
   const originCheck = verifySameOriginRequest(req, { requireJson: true });
   if (!originCheck.ok) {
     return res.status(403).json({ error: originCheck.reason });
+  }
+
+  // Mandatory customer account before checkout (links order to unique customer matricule)
+  const customerSession = readCustomerSession(req);
+  if (!customerSession) {
+    return res.status(401).json({
+      error: "Veuillez vous connecter ou créer votre compte client YODO avant de passer commande.",
+      authRequired: true
+    });
   }
 
   const config = getSasPayConfig();
@@ -305,6 +315,7 @@ export default async function handler(req, res) {
     cancel_url: cancelUrl,
     metadata: {
       order_id: orderId,
+      customer_matricule: customerSession.matricule,
       preferred_operator: operator,
       delivery_zone: deliveryZone.label,
       delivery_address: deliveryAddress || "Retrait boutique",

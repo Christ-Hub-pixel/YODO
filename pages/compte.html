@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#FFFFFF">
+    <meta name="description" content="Connectez-vous ou créez votre compte client YODO pour obtenir votre matricule unique et suivre vos commandes.">
+    <title>Mon Compte - YODO</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <div class="announcement">YODO Clothing Brand <span aria-hidden="true">✳</span> Espace Membre &amp; Suivi de commandes</div>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="YODO, accueil"><img src="../assets/images/logo-yodo-brand.jpg" alt="YODO"></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+        <a href="boutique.html">Boutique</a>
+        <a href="homme.html">Homme</a>
+        <a href="femme.html">Femme</a>
+        <a href="suivi.html">Suivi</a>
+      </nav>
+      <a class="cart-trigger" href="panier.html" data-cart-link aria-label="Ouvrir le panier, 0 article">
+        <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 8h14l1.2 13H3.8L5 8Z"/>
+          <path d="M8 8V6a4 4 0 0 1 8 0v2"/>
+        </svg>
+        <span class="cart-count" data-cart-count>0</span>
+      </a>
+    </header>
+
+    <main class="account-page section-wrap">
+      <a class="back-link" href="boutique.html">← Retour à la boutique</a>
+
+      <!-- UNAUTHENTICATED VIEW -->
+      <section class="account-auth-wrap" id="account-auth-view">
+        <header class="account-auth-header">
+          <p class="section-kicker">Espace Client Officiel YODO</p>
+          <h1>Votre compte &amp; matricule</h1>
+          <p>Inscrivez-vous en quelques secondes pour recevoir votre <strong>Matricule Client YODO</strong>, commander en toute sécurité via Wave / Orange Money / MTN / Moov, et savoir dès que votre commande est prête.</p>
+        </header>
+
+        <div class="account-auth-card">
+          <div class="account-mode-tabs" role="tablist">
+            <button type="button" class="account-tab-btn is-active" id="tab-btn-register" data-auth-mode="register" role="tab" aria-selected="true">Créer mon compte</button>
+            <button type="button" class="account-tab-btn" id="tab-btn-login" data-auth-mode="login" role="tab" aria-selected="false">Se connecter</button>
+          </div>
+
+          <form class="account-form" id="customer-register-form" novalidate>
+            <label class="payment-field">
+              <span>Nom complet</span>
+              <input type="text" id="reg-name" autocomplete="name" placeholder="Ex : Kouadio Jean" required>
+            </label>
+            <label class="payment-field">
+              <span>Numéro Mobile Money</span>
+              <div class="phone-input-group">
+                <span class="phone-prefix" aria-hidden="true">CI +225</span>
+                <input type="tel" id="reg-phone" autocomplete="tel-national" inputmode="numeric" placeholder="07 08 92 46 26" required>
+              </div>
+            </label>
+            <label class="payment-field">
+              <span>Adresse e-mail</span>
+              <input type="email" id="reg-email" autocomplete="email" placeholder="vous@exemple.com" required>
+            </label>
+            <label class="payment-field">
+              <span>Commune &amp; quartier de livraison (optionnel)</span>
+              <input type="text" id="reg-address" autocomplete="street-address" placeholder="Ex : Cocody Angré 8e tranche">
+            </label>
+            <label class="payment-field">
+              <span>Mot de passe (6 caractères min.)</span>
+              <input type="password" id="reg-password" autocomplete="new-password" placeholder="Choisissez un mot de passe" required>
+            </label>
+            <p class="payment-feedback" id="reg-feedback" role="alert" aria-live="polite"></p>
+            <button type="submit" class="button hero-cta checkout-button" id="reg-submit-btn">
+              <span>Créer mon compte &amp; obtenir mon matricule</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <form class="account-form" id="customer-login-form" novalidate hidden>
+            <label class="payment-field">
+              <span>E-mail ou Matricule Client</span>
+              <input type="text" id="login-identifier" autocomplete="username" placeholder="vous@exemple.com ou YODO-CL-1234" required>
+            </label>
+            <label class="payment-field">
+              <span>Mot de passe</span>
+              <input type="password" id="login-password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+            </label>
+            <p class="payment-feedback" id="login-feedback" role="alert" aria-live="polite"></p>
+            <button type="submit" class="button hero-cta checkout-button" id="login-submit-btn">
+              <span>Me connecter à mon espace</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- AUTHENTICATED VIEW -->
+      <section class="account-dashboard" id="account-dashboard-view" hidden>
+        <div class="member-card">
+          <div class="member-card-top">
+            <div>
+              <span class="member-card-brand">YODO CLUB · MEMBRE OFFICIEL</span>
+              <h1 id="member-name-heading">Bonjour</h1>
+            </div>
+            <button type="button" class="member-logout-btn" id="customer-logout-btn">Se déconnecter</button>
+          </div>
+
+          <div class="member-matricule-row">
+            <div>
+              <span class="member-matricule-label">Votre Matricule Client</span>
+              <strong class="member-matricule-code" id="member-matricule-code">YODO-CL-0000</strong>
+            </div>
+            <div class="member-card-actions">
+              <button type="button" class="member-copy-btn" id="copy-matricule-btn">Copier le matricule</button>
+              <a class="button hero-cta" href="panier.html">Aller au panier →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="account-grid">
+          <section class="account-section-card">
+            <div class="account-section-head">
+              <h2>Mes commandes &amp; retraits</h2>
+              <button type="button" class="account-refresh-btn" id="refresh-my-orders-btn">Actualiser</button>
+            </div>
+            <p class="account-section-sub">Dès que notre équipe marque votre commande comme <strong>Prête au retrait</strong> ou <strong>Expédiée</strong>, le statut s'actualise ici.</p>
+            <div class="account-orders-list" id="customer-orders-list"></div>
+          </section>
+
+          <section class="account-section-card">
+            <div class="account-section-head">
+              <h2>Mon profil &amp; livraison</h2>
+            </div>
+            <p class="account-section-sub">Ces coordonnées pré-remplissent automatiquement votre panier lors de vos prochains achats.</p>
+            <form class="account-form" id="customer-profile-form" novalidate>
+              <label class="payment-field">
+                <span>Nom complet</span>
+                <input type="text" id="prof-name" required>
+              </label>
+              <label class="payment-field">
+                <span>E-mail (identifiant)</span>
+                <input type="email" id="prof-email" disabled>
+              </label>
+              <label class="payment-field">
+                <span>Téléphone Mobile Money</span>
+                <input type="tel" id="prof-phone" required>
+              </label>
+              <label class="payment-field">
+                <span>Commune &amp; adresse habituelle</span>
+                <input type="text" id="prof-address" placeholder="Ex : Cocody Angré 8e tranche">
+              </label>
+              <p class="payment-feedback" id="prof-feedback" aria-live="polite"></p>
+              <button type="submit" class="button checkout-button-secondary checkout-button" id="prof-save-btn">
+                <span>Enregistrer mon profil</span>
+              </button>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="../index.html" aria-label="YODO, retour à l’accueil">YODO<span>®</span></a>
+      <p>YODO Clothing Brand.</p>
+      <div class="footer-links">
+        <a href="boutique.html">La boutique</a>
+        <a href="homme.html">Homme</a>
+        <a href="femme.html">Femme</a>
+        <a href="suivi.html">Suivre ma commande</a>
+        <a href="compte.html">Mon compte</a>
+        <a href="panier.html">Panier</a>
+      </div>
+      <small>© YODO 2026</small>
+    </footer>
+
+    <script type="module" src="../js/site-header.js"></script>
+    <script type="module" src="../js/account-page.js"></script>
+    <script src="../js/page-transitions.js"></script>
+  </body>
+</html>

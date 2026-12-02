@@ -12,13 +12,20 @@
       ]
     },
     {
-      "source": "/pages/(panier|paiement-retour|admin|suivi)\\.html",
+      "source": "/pages/(panier|paiement-retour|admin|suivi|compte)\\.html",
       "headers": [
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'"
         },
         { "key": "Cache-Control", "value": "no-store, max-age=0" }
+      ]
+    },
+    {
+      "source": "/data/(customers\\.enc|orders-status\\.json)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     },
     {

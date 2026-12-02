@@ -55,10 +55,12 @@ const API_ROUTES = {
   "/api/admin-store": "./api/admin-store.js",
   "/api/admin-upload": "./api/admin-upload.js",
   "/api/admin-orders": "./api/admin-orders.js",
-  "/api/track-order": "./api/track-order.js"
+  "/api/track-order": "./api/track-order.js",
+  "/api/customer-auth": "./api/customer-auth.js",
+  "/api/customer-orders": "./api/customer-orders.js"
 };
 
-const BLOCKED_STATIC_PREFIXES = [".", "api/", "api\\", "dev-server.mjs", "package.json", "vercel.json", "data/orders-status.json"];
+const BLOCKED_STATIC_PREFIXES = [".", "api/", "api\\", "dev-server.mjs", "package.json", "vercel.json", "data/orders-status.json", "data/customers.enc"];
 const PAYMENT_HTML_CSP =
   "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'self'";
 
@@ -73,7 +75,8 @@ function setStaticSecurityHeaders(res, relativePosixPath) {
     relativePosixPath === "pages/panier.html" ||
     relativePosixPath === "pages/paiement-retour.html" ||
     relativePosixPath === "pages/admin.html" ||
-    relativePosixPath === "pages/suivi.html"
+    relativePosixPath === "pages/suivi.html" ||
+    relativePosixPath === "pages/compte.html"
   ) {
     res.setHeader("Content-Security-Policy", PAYMENT_HTML_CSP);
     res.setHeader("Cache-Control", "no-store, max-age=0");

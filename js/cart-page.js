@@ -9,6 +9,9 @@ const status = document.querySelector("#cart-page-status");
 const orderLink = document.querySelector("#whatsapp-order");
 const orderLink2 = document.querySelector("#whatsapp-order-2");
 const checkoutForm = document.querySelector("#saspay-checkout-form");
+const checkoutAuthGate = document.querySelector("#checkout-auth-gate");
+const checkoutMemberPill = document.querySelector("#checkout-member-pill");
+const checkoutMemberLabel = document.querySelector("#checkout-member-label");
 const checkoutBtn = document.querySelector("#saspay-checkout-btn");
 const checkoutBtnLabel = document.querySelector("#saspay-btn-label");
 const paymentFeedback = document.querySelector("#payment-feedback");
@@ -118,7 +121,46 @@ async function loadLiveStoreConfig() {
 
 let activePromoCode = "";
 let activeDeliveryZone = "abidjan";
+let currentCustomer = null;
 let currentIdempotencyKey = generateClientIdempotencyKey();
+
+async function loadCustomerAuthForCheckout() {
+  try {
+    const res = await fetch("/api/customer-auth", {
+      method: "GET",
+      credentials: "same-origin",
+      headers: { "Accept": "application/json" }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.authenticated && data.customer) {
+      currentCustomer = data.customer;
+      if (checkoutAuthGate) checkoutAuthGate.hidden = true;
+      if (checkoutForm) checkoutForm.hidden = false;
+      if (checkoutMemberPill) checkoutMemberPill.hidden = false;
+      if (checkoutMemberLabel) {
+        checkoutMemberLabel.textContent = `${data.customer.name} · ${data.customer.matricule}`;
+      }
+      const nameEl = document.querySelector("#checkout-name");
+      const emailEl = document.querySelector("#checkout-email");
+      if (nameEl && !nameEl.value) nameEl.value = data.customer.name || "";
+      if (emailEl && !emailEl.value) emailEl.value = data.customer.email || "";
+      if (phoneInputEl && !phoneInputEl.value && data.customer.phone) {
+        phoneInputEl.value = formatLocalPhone(data.customer.phone);
+      }
+      if (addressInputEl && !addressInputEl.value && data.customer.address) {
+        addressInputEl.value = data.customer.address;
+      }
+    } else {
+      currentCustomer = null;
+      if (checkoutAuthGate) checkoutAuthGate.hidden = false;
+      if (checkoutForm) checkoutForm.hidden = true;
+      if (checkoutMemberPill) checkoutMemberPill.hidden = true;
+    }
+  } catch {
+    // Keep form fallback if API unreachable in static preview
+  }
+}
 
 function generateClientIdempotencyKey() {
   if (window.crypto?.randomUUID) {
@@ -550,6 +592,10 @@ if (checkoutForm) {
       }
 
       const data = await response.json();
+      if (response.status === 401 && data?.authRequired) {
+        window.location.assign("compte.html?next=panier&mode=login");
+        return;
+      }
       if (!response.ok || !data?.checkoutUrl) {
         throw new Error(data?.error || "Impossible de démarrer le paiement SasPay.");
       }
@@ -625,4 +671,5 @@ itemsContainer.addEventListener("click", (event) => {
 
 render();
 loadLiveStoreConfig();
+loadCustomerAuthForCheckout();
 showCancelledNoticeIfNeeded();

@@ -114,6 +114,24 @@
             <p class="promo-feedback" id="promo-feedback" aria-live="polite"></p>
           </div>
 
+          <div class="checkout-auth-gate" id="checkout-auth-gate" hidden>
+            <div class="checkout-auth-badge">Compte Client YODO Requis</div>
+            <h3>Connectez-vous pour commander</h3>
+            <p>Créez votre compte en 15 secondes pour recevoir votre <strong>Matricule Client unique</strong>, suivre votre commande en direct et savoir dès qu'elle est prête au retrait ou livrée.</p>
+            <div class="checkout-auth-actions">
+              <a class="button hero-cta" href="compte.html?next=panier&amp;mode=register">Créer mon compte →</a>
+              <a class="button checkout-button-secondary" href="compte.html?next=panier&amp;mode=login">J'ai déjà un compte</a>
+            </div>
+          </div>
+
+          <div class="checkout-member-pill" id="checkout-member-pill" hidden>
+            <div>
+              <span class="member-pill-kicker">Compte connecté</span>
+              <strong id="checkout-member-label">YODO-CL-0000</strong>
+            </div>
+            <a href="compte.html">Mon espace ↗</a>
+          </div>
+
           <form class="payment-form" id="saspay-checkout-form" novalidate>
             <fieldset class="checkout-section">
               <legend>1. Mode de livraison</legend>

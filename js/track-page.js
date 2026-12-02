@@ -38,6 +38,7 @@ async function loadSupportNumber() {
 function fulfillmentToStepIndex(fulfillment) {
   switch (fulfillment) {
     case "preparation": return 1;
+    case "pret_retrait": return 2;
     case "expedie": return 2;
     case "livre": return 3;
     case "annule": return -1;

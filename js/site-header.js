@@ -120,3 +120,38 @@ async function syncStorefrontFromConfig() {
 }
 
 syncStorefrontFromConfig();
+
+async function injectHeaderAccountLink() {
+  const header = document.querySelector(".site-header");
+  const cartTrigger = header?.querySelector(".cart-trigger");
+  if (!header || !cartTrigger || header.querySelector(".header-account-link")) return;
+
+  const isInPagesDir = window.location.pathname.includes("/pages/");
+  const accountHref = isInPagesDir ? "compte.html" : "pages/compte.html";
+
+  const link = document.createElement("a");
+  link.className = "header-account-link";
+  link.href = accountHref;
+  link.setAttribute("aria-label", "Mon compte client YODO");
+  link.textContent = "Compte";
+  header.insertBefore(link, cartTrigger);
+
+  try {
+    const res = await fetch("/api/customer-auth", {
+      method: "GET",
+      credentials: "same-origin",
+      headers: { "Accept": "application/json" }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.authenticated && data.customer?.matricule) {
+      link.textContent = data.customer.matricule;
+      link.classList.add("is-logged-in");
+      link.setAttribute("aria-label", `Mon compte ${data.customer.matricule}`);
+    }
+  } catch {
+    // Keep default "Compte" label
+  }
+}
+
+injectHeaderAccountLink();
