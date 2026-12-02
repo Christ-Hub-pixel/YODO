@@ -54,7 +54,8 @@ const API_ROUTES = {
   "/api/admin-auth": "./api/admin-auth.js",
   "/api/admin-store": "./api/admin-store.js",
   "/api/admin-upload": "./api/admin-upload.js",
-  "/api/admin-orders": "./api/admin-orders.js"
+  "/api/admin-orders": "./api/admin-orders.js",
+  "/api/track-order": "./api/track-order.js"
 };
 
 const BLOCKED_STATIC_PREFIXES = [".", "api/", "api\\", "dev-server.mjs", "package.json", "vercel.json", "data/orders-status.json"];
@@ -71,7 +72,8 @@ function setStaticSecurityHeaders(res, relativePosixPath) {
   if (
     relativePosixPath === "pages/panier.html" ||
     relativePosixPath === "pages/paiement-retour.html" ||
-    relativePosixPath === "pages/admin.html"
+    relativePosixPath === "pages/admin.html" ||
+    relativePosixPath === "pages/suivi.html"
   ) {
     res.setHeader("Content-Security-Policy", PAYMENT_HTML_CSP);
     res.setHeader("Cache-Control", "no-store, max-age=0");

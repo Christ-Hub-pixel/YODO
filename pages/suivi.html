@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#FFFFFF">
+    <meta name="description" content="Suivez l'avancement de votre commande YODO en temps réel (préparation, expédition, livraison).">
+    <title>Suivre ma commande - YODO</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+    <div class="announcement">YODO Clothing Brand <span aria-hidden="true">✳</span> Suivi de commande en temps réel</div>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="YODO, accueil"><img src="../assets/images/logo-yodo-brand.jpg" alt="YODO"></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+        <a href="boutique.html">Boutique</a>
+        <a href="homme.html">Homme</a>
+        <a href="femme.html">Femme</a>
+        <a href="suivi.html" aria-current="page">Suivi</a>
+      </nav>
+      <a class="cart-trigger" href="panier.html" data-cart-link aria-label="Ouvrir le panier, 0 article">
+        <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5 8h14l1.2 13H3.8L5 8Z"/>
+          <path d="M8 8V6a4 4 0 0 1 8 0v2"/>
+        </svg>
+        <span class="cart-count" data-cart-count>0</span>
+      </a>
+    </header>
+
+    <main class="track-page section-wrap">
+      <a class="back-link" href="boutique.html">← Retour à la boutique</a>
+
+      <header class="track-page-header">
+        <p class="section-kicker">Espace Client · Sans compte requis</p>
+        <h1>Suivre ma commande</h1>
+        <p class="track-page-intro">Entrez la référence reçue après votre paiement Mobile Money (ex : <strong>YODO-20261202-A1B2C3</strong>) ainsi que votre numéro de téléphone pour consulter l'état de livraison en direct.</p>
+      </header>
+
+      <section class="track-card">
+        <form class="track-form" id="track-order-form" novalidate>
+          <label class="payment-field">
+            <span>Référence de commande</span>
+            <input type="text" id="track-order-id" name="orderId" placeholder="Ex : YODO-20261202-A1B2C3" autocomplete="off" required>
+          </label>
+          <label class="payment-field">
+            <span>Téléphone (ou 4 derniers chiffres)</span>
+            <input type="tel" id="track-phone" name="phone" inputmode="numeric" placeholder="Ex : 07 08 92 46 26 ou 4626" autocomplete="tel" required>
+          </label>
+          <button class="button hero-cta track-submit-btn" id="track-submit-btn" type="submit">
+            <span>Consulter le suivi</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+        <p class="payment-feedback" id="track-feedback" role="alert" aria-live="polite"></p>
+      </section>
+
+      <section class="track-result-card" id="track-result-card" aria-live="polite" hidden>
+        <div class="track-result-top">
+          <div>
+            <span class="track-ref-label">Commande</span>
+            <h2 id="track-res-id">—</h2>
+          </div>
+          <span class="payment-status-badge" id="track-pay-badge">—</span>
+        </div>
+
+        <ol class="track-timeline" id="track-timeline" aria-label="Étapes de livraison">
+          <li data-step="0">
+            <span class="track-dot" aria-hidden="true">1</span>
+            <div>
+              <strong>Commande reçue</strong>
+              <small>Enregistrée chez YODO</small>
+            </div>
+          </li>
+          <li data-step="1">
+            <span class="track-dot" aria-hidden="true">2</span>
+            <div>
+              <strong>En préparation</strong>
+              <small>Vérification &amp; emballage</small>
+            </div>
+          </li>
+          <li data-step="2">
+            <span class="track-dot" aria-hidden="true">3</span>
+            <div>
+              <strong>Expédiée / En route</strong>
+              <small>Confiée au livreur</small>
+            </div>
+          </li>
+          <li data-step="3">
+            <span class="track-dot" aria-hidden="true">4</span>
+            <div>
+              <strong>Livrée</strong>
+              <small>Remise au client</small>
+            </div>
+          </li>
+        </ol>
+
+        <dl class="payment-receipt">
+          <div>
+            <dt>Articles</dt>
+            <dd id="track-res-summary">—</dd>
+          </div>
+          <div>
+            <dt>Montant</dt>
+            <dd id="track-res-amount">—</dd>
+          </div>
+          <div>
+            <dt>Livraison</dt>
+            <dd id="track-res-zone">—</dd>
+          </div>
+          <div>
+            <dt>Dernière mise à jour</dt>
+            <dd id="track-res-updated">—</dd>
+          </div>
+        </dl>
+
+        <div class="payment-return-actions">
+          <a class="button hero-cta" id="track-wa-help" target="_blank" rel="noopener noreferrer">Contacter YODO sur WhatsApp <span aria-hidden="true">↗</span></a>
+          <a class="button checkout-button-secondary" href="boutique.html">Continuer mes achats</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="../index.html" aria-label="YODO, retour à l’accueil">YODO<span>®</span></a>
+      <p>YODO Clothing Brand.</p>
+      <div class="footer-links">
+        <a href="boutique.html">La boutique</a>
+        <a href="homme.html">Homme</a>
+        <a href="femme.html">Femme</a>
+        <a href="suivi.html">Suivre ma commande</a>
+        <a href="panier.html">Panier</a>
+      </div>
+      <small>© YODO 2026</small>
+    </footer>
+
+    <script type="module" src="../js/site-header.js"></script>
+    <script type="module" src="../js/track-page.js"></script>
+    <script src="../js/page-transitions.js"></script>
+  </body>
+</html>

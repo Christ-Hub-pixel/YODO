@@ -13,6 +13,7 @@ const operatorEl = document.querySelector("#receipt-operator");
 const statusEl = document.querySelector("#receipt-status");
 const recheckBtn = document.querySelector("#recheck-payment-btn");
 const whatsappBtn = document.querySelector("#whatsapp-receipt-btn");
+const trackOrderBtn = document.querySelector("#track-order-btn");
 const retryCartBtn = document.querySelector("#retry-cart-btn");
 
 const currency = new Intl.NumberFormat("fr-CI", {
@@ -70,8 +71,13 @@ function renderState({ state, badge, title, desc, orderId, amount, operator, sta
   if (state === "success") {
     whatsappBtn.hidden = false;
     whatsappBtn.href = buildDeliveryWhatsAppUrl(orderId || "YODO", pending, formattedAmount);
+    if (trackOrderBtn && orderId) {
+      trackOrderBtn.hidden = false;
+      trackOrderBtn.href = `suivi.html?order=${encodeURIComponent(orderId)}`;
+    }
   } else {
     whatsappBtn.hidden = true;
+    if (trackOrderBtn) trackOrderBtn.hidden = true;
   }
 }
 
