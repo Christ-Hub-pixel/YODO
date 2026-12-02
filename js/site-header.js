@@ -129,12 +129,17 @@ async function injectHeaderAccountLink() {
   const isInPagesDir = window.location.pathname.includes("/pages/");
   const accountHref = isInPagesDir ? "compte.html" : "pages/compte.html";
 
+  const actionsWrap = document.createElement("div");
+  actionsWrap.className = "header-actions";
+
   const link = document.createElement("a");
   link.className = "header-account-link";
   link.href = accountHref;
   link.setAttribute("aria-label", "Mon compte client YODO");
   link.textContent = "Compte";
-  header.insertBefore(link, cartTrigger);
+
+  cartTrigger.parentNode.insertBefore(actionsWrap, cartTrigger);
+  actionsWrap.append(link, cartTrigger);
 
   try {
     const res = await fetch("/api/customer-auth", {

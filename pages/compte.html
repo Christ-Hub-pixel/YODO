@@ -33,51 +33,49 @@
       <a class="back-link" href="boutique.html">← Retour à la boutique</a>
 
       <!-- UNAUTHENTICATED VIEW -->
-      <section class="account-auth-wrap" id="account-auth-view">
-        <header class="account-auth-header">
-          <p class="section-kicker">Espace Client Officiel YODO</p>
-          <h1>Votre compte &amp; matricule</h1>
-          <p>Inscrivez-vous en quelques secondes pour recevoir votre <strong>Matricule Client YODO</strong>, commander en toute sécurité via Wave / Orange Money / MTN / Moov, et savoir dès que votre commande est prête.</p>
-        </header>
+      <section class="account-split-shell" id="account-auth-view">
+        <aside class="account-brand-panel" aria-label="Avantages YODO Club">
+          <div class="account-brand-top">
+            <span class="account-club-pill">YODO CLUB · ABIDJAN</span>
+            <h1>Votre espace membre &amp; matricule.</h1>
+            <p>Un compte unique pour commander sans friction, suivre vos pièces en direct et retirer ou recevoir vos commandes en toute sérénité.</p>
+          </div>
+          <ul class="account-perks-list">
+            <li>
+              <span class="perk-num" aria-hidden="true">01</span>
+              <div>
+                <strong>Matricule unique YODO-CL</strong>
+                <small>Chaque commande est rattachée à votre profil membre.</small>
+              </div>
+            </li>
+            <li>
+              <span class="perk-num" aria-hidden="true">02</span>
+              <div>
+                <strong>Paiement express Mobile Money</strong>
+                <small>Wave, Orange Money, MTN MoMo &amp; Moov pré-remplis.</small>
+              </div>
+            </li>
+            <li>
+              <span class="perk-num" aria-hidden="true">03</span>
+              <div>
+                <strong>Alerte « Prête au retrait »</strong>
+                <small>Suivez la préparation et l'expédition en temps réel.</small>
+              </div>
+            </li>
+          </ul>
+        </aside>
 
         <div class="account-auth-card">
           <div class="account-mode-tabs" role="tablist">
-            <button type="button" class="account-tab-btn is-active" id="tab-btn-register" data-auth-mode="register" role="tab" aria-selected="true">Créer mon compte</button>
             <button type="button" class="account-tab-btn" id="tab-btn-login" data-auth-mode="login" role="tab" aria-selected="false">Se connecter</button>
+            <button type="button" class="account-tab-btn is-active" id="tab-btn-register" data-auth-mode="register" role="tab" aria-selected="true">Créer mon compte</button>
           </div>
 
-          <form class="account-form" id="customer-register-form" novalidate>
-            <label class="payment-field">
-              <span>Nom complet</span>
-              <input type="text" id="reg-name" autocomplete="name" placeholder="Ex : Kouadio Jean" required>
-            </label>
-            <label class="payment-field">
-              <span>Numéro Mobile Money</span>
-              <div class="phone-input-group">
-                <span class="phone-prefix" aria-hidden="true">CI +225</span>
-                <input type="tel" id="reg-phone" autocomplete="tel-national" inputmode="numeric" placeholder="07 08 92 46 26" required>
-              </div>
-            </label>
-            <label class="payment-field">
-              <span>Adresse e-mail</span>
-              <input type="email" id="reg-email" autocomplete="email" placeholder="vous@exemple.com" required>
-            </label>
-            <label class="payment-field">
-              <span>Commune &amp; quartier de livraison (optionnel)</span>
-              <input type="text" id="reg-address" autocomplete="street-address" placeholder="Ex : Cocody Angré 8e tranche">
-            </label>
-            <label class="payment-field">
-              <span>Mot de passe (6 caractères min.)</span>
-              <input type="password" id="reg-password" autocomplete="new-password" placeholder="Choisissez un mot de passe" required>
-            </label>
-            <p class="payment-feedback" id="reg-feedback" role="alert" aria-live="polite"></p>
-            <button type="submit" class="button hero-cta checkout-button" id="reg-submit-btn">
-              <span>Créer mon compte &amp; obtenir mon matricule</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </form>
-
           <form class="account-form" id="customer-login-form" novalidate hidden>
+            <div class="account-form-intro">
+              <h2>Bon retour chez YODO</h2>
+              <p>Connectez-vous avec votre adresse e-mail ou votre matricule client.</p>
+            </div>
             <label class="payment-field">
               <span>E-mail ou Matricule Client</span>
               <input type="text" id="login-identifier" autocomplete="username" placeholder="vous@exemple.com ou YODO-CL-1234" required>
@@ -88,7 +86,46 @@
             </label>
             <p class="payment-feedback" id="login-feedback" role="alert" aria-live="polite"></p>
             <button type="submit" class="button hero-cta checkout-button" id="login-submit-btn">
-              <span>Me connecter à mon espace</span>
+              <span>Me connecter</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          <form class="account-form" id="customer-register-form" novalidate>
+            <div class="account-form-intro">
+              <h2>Inscription rapide (15s)</h2>
+              <p>Recevez immédiatement votre matricule client YODO.</p>
+            </div>
+            <div class="account-form-row">
+              <label class="payment-field">
+                <span>Nom complet</span>
+                <input type="text" id="reg-name" autocomplete="name" placeholder="Ex : Kouadio Jean" required>
+              </label>
+              <label class="payment-field">
+                <span>Numéro Mobile Money</span>
+                <div class="phone-input-group">
+                  <span class="phone-prefix" aria-hidden="true">CI +225</span>
+                  <input type="tel" id="reg-phone" autocomplete="tel-national" inputmode="numeric" placeholder="07 08 92 46 26" required>
+                </div>
+              </label>
+            </div>
+            <label class="payment-field">
+              <span>Adresse e-mail</span>
+              <input type="email" id="reg-email" autocomplete="email" placeholder="vous@exemple.com" required>
+            </label>
+            <div class="account-form-row">
+              <label class="payment-field">
+                <span>Commune / Quartier (optionnel)</span>
+                <input type="text" id="reg-address" autocomplete="street-address" placeholder="Ex : Cocody Angré">
+              </label>
+              <label class="payment-field">
+                <span>Mot de passe (6+ car.)</span>
+                <input type="password" id="reg-password" autocomplete="new-password" placeholder="••••••••" required>
+              </label>
+            </div>
+            <p class="payment-feedback" id="reg-feedback" role="alert" aria-live="polite"></p>
+            <button type="submit" class="button hero-cta checkout-button" id="reg-submit-btn">
+              <span>Créer mon compte &amp; matricule</span>
               <span aria-hidden="true">→</span>
             </button>
           </form>
