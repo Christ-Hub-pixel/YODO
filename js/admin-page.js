@@ -1,5 +1,6 @@
 const loginScreen = document.querySelector("#admin-login-screen");
 const loginForm = document.querySelector("#admin-login-form");
+const nameInput = document.querySelector("#admin-name-input");
 const passwordInput = document.querySelector("#admin-password-input");
 const loginError = document.querySelector("#admin-login-error");
 const loginBtn = document.querySelector("#admin-login-btn");
@@ -833,7 +834,10 @@ loginForm?.addEventListener("submit", async (e) => {
   try {
     await apiFetch("/api/admin-auth", {
       method: "POST",
-      body: JSON.stringify({ password: passwordInput.value })
+      body: JSON.stringify({
+        name: nameInput ? nameInput.value.trim() : "",
+        password: passwordInput.value
+      })
     });
     passwordInput.value = "";
     loginScreen.hidden = true;

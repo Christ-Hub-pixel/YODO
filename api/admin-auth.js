@@ -23,6 +23,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       authenticated,
       configured: config.configured,
+      adminName: authenticated ? config.adminName : null,
       storageMode: config.storageMode,
       githubRepo: config.githubRepo
     });
@@ -65,14 +66,31 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Requête JSON invalide." });
   }
 
+  const normalizeName = (val) =>
+    String(val || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+
+  const candidateName = normalizeName(body?.name);
+  const expectedName = normalizeName(config.adminName);
   const password = String(body?.password || "");
-  if (!password || !verifyPasswordConstantTime(password, config.password)) {
-    return res.status(401).json({ error: "Mot de passe incorrect." });
+
+  if (
+    !candidateName ||
+    !password ||
+    !verifyPasswordConstantTime(candidateName, expectedName) ||
+    !verifyPasswordConstantTime(password, config.password)
+  ) {
+    return res.status(401).json({ error: "Nom ou mot de passe incorrect." });
   }
 
   res.setHeader("Set-Cookie", createAdminSessionCookie(req, config.signingKey));
   return res.status(200).json({
     authenticated: true,
+    adminName: config.adminName,
     storageMode: config.storageMode,
     githubRepo: config.githubRepo
   });

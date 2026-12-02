@@ -20,6 +20,7 @@ const SAFE_REPO_REGEX = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
 const SAFE_BRANCH_REGEX = /^[a-zA-Z0-9_./-]{1,64}$/;
 
 export function getAdminConfig() {
+  const adminName = (process.env.ADMIN_NAME || "Dogou Yohann").trim();
   const password = (process.env.ADMIN_PASSWORD || "").trim();
   const rawSecret =
     (process.env.ADMIN_SESSION_SECRET || "").trim() ||
@@ -43,6 +44,7 @@ export function getAdminConfig() {
 
   return {
     configured: password.length >= 6 && Boolean(signingKey),
+    adminName,
     password,
     signingKey,
     githubReady,
