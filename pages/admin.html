@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#080808">
+    <title>Espace Gérante - YODO Admin</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../admin.css">
+  </head>
+  <body>
+    <section class="admin-login-screen" id="admin-login-screen">
+      <div class="admin-login-card">
+        <div class="admin-brand-mark">
+          <img src="../assets/images/logo-yodo-brand.jpg" alt="YODO">
+          <span>Espace Gérante</span>
+        </div>
+        <h1>Connexion Administration</h1>
+        <p class="admin-login-sub">Gérez vos articles, photos, codes promo, livraisons et paiements SasPay en toute sécurité.</p>
+        <form id="admin-login-form" class="admin-login-form" novalidate>
+          <label class="admin-field">
+            <span>Mot de passe administrateur</span>
+            <input type="password" id="admin-password-input" autocomplete="current-password" placeholder="Entrez votre mot de passe" required>
+          </label>
+          <p class="admin-error" id="admin-login-error" role="alert" aria-live="polite"></p>
+          <button type="submit" class="admin-btn admin-btn-primary admin-btn-full" id="admin-login-btn">
+            Accéder à mon espace →
+          </button>
+        </form>
+        <a class="admin-back-store" href="../index.html">← Retourner sur la boutique publique</a>
+      </div>
+    </section>
+
+    <div class="admin-app" id="admin-app" hidden>
+      <aside class="admin-sidebar" aria-label="Navigation administration">
+        <div class="admin-sidebar-top">
+          <div class="admin-brand-mark">
+            <img src="../assets/images/logo-yodo-brand.jpg" alt="YODO">
+            <span>Studio Admin</span>
+          </div>
+          <span class="admin-mode-pill" id="admin-storage-pill">Vérification…</span>
+        </div>
+
+        <nav class="admin-nav" role="tablist" aria-label="Sections de gestion">
+          <button type="button" class="admin-nav-btn is-active" data-tab="products" role="tab" aria-selected="true">
+            <span>Produits &amp; Photos</span>
+            <span class="admin-nav-count" id="nav-products-count">0</span>
+          </button>
+          <button type="button" class="admin-nav-btn" data-tab="orders" role="tab" aria-selected="false">
+            <span>Commandes SasPay</span>
+            <span class="admin-nav-count" id="nav-orders-count">0</span>
+          </button>
+          <button type="button" class="admin-nav-btn" data-tab="promos" role="tab" aria-selected="false">
+            <span>Promos &amp; Livraison</span>
+          </button>
+          <button type="button" class="admin-nav-btn" data-tab="settings" role="tab" aria-selected="false">
+            <span>Paramètres du site</span>
+          </button>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+          <a class="admin-btn admin-btn-ghost admin-btn-full" href="../index.html" target="_blank" rel="noopener noreferrer">Voir la boutique ↗</a>
+          <button type="button" class="admin-btn admin-btn-outline admin-btn-full" id="admin-logout-btn">Se déconnecter</button>
+        </div>
+      </aside>
+
+      <main class="admin-main">
+        <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- TAB 1: PRODUCTS -->
+        <section class="admin-panel" id="tab-products" data-panel="products">
+          <header class="admin-panel-header">
+            <div>
+              <p class="admin-kicker">Catalogue YODO</p>
+              <h2>Produits &amp; Photos</h2>
+            </div>
+            <div class="admin-header-actions">
+              <input type="search" id="admin-product-search" class="admin-search-input" placeholder="Rechercher un article…" aria-label="Rechercher un article">
+              <button type="button" class="admin-btn admin-btn-primary" id="admin-new-product-btn">+ Nouveau produit</button>
+            </div>
+          </header>
+
+          <div class="admin-kpi-grid">
+            <article class="admin-kpi-card">
+              <span>Total articles</span>
+              <strong id="kpi-total-products">0</strong>
+            </article>
+            <article class="admin-kpi-card">
+              <span>En stock</span>
+              <strong id="kpi-instock-products">0</strong>
+            </article>
+            <article class="admin-kpi-card">
+              <span>Prix moyen</span>
+              <strong id="kpi-avg-price">0 F CFA</strong>
+            </article>
+          </div>
+
+          <div class="admin-filter-bar" id="admin-product-filters" role="group" aria-label="Filtrer les articles">
+            <button type="button" class="admin-filter-pill is-active" data-filter="all">Tous</button>
+            <button type="button" class="admin-filter-pill" data-filter="tshirt">T-shirts</button>
+            <button type="button" class="admin-filter-pill" data-filter="longsleeve">Manches Longues</button>
+            <button type="button" class="admin-filter-pill" data-filter="instock">En stock</button>
+            <button type="button" class="admin-filter-pill" data-filter="outofstock">Épuisé</button>
+          </div>
+
+          <div class="admin-products-workspace">
+            <div class="admin-products-list" id="admin-products-list" aria-label="Liste des produits"></div>
+
+            <form class="admin-editor-card" id="admin-product-form" novalidate>
+              <div class="admin-editor-head">
+                <h3 id="editor-form-title">Nouveau produit</h3>
+                <div class="admin-editor-head-actions">
+                  <a class="admin-link-muted" id="editor-view-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Voir ↗</a>
+                  <button type="button" class="admin-link-muted" id="editor-duplicate-btn" hidden>Dupliquer</button>
+                  <button type="button" class="admin-link-danger" id="editor-delete-btn" hidden>Supprimer</button>
+                </div>
+              </div>
+
+              <input type="hidden" id="prod-id">
+
+              <div class="admin-form-grid">
+                <label class="admin-field admin-field-span2">
+                  <span>Nom du vêtement</span>
+                  <input type="text" id="prod-name" placeholder="Ex : T-shirt YODO Limited Edition" required>
+                </label>
+
+                <label class="admin-field">
+                  <span>Prix de vente (F CFA)</span>
+                  <input type="number" id="prod-price" min="100" step="500" value="10000" required>
+                </label>
+
+                <label class="admin-field">
+                  <span>Prix barré / avant promo (optionnel)</span>
+                  <input type="number" id="prod-compare-price" min="0" step="500" placeholder="Ex : 15000">
+                </label>
+
+                <label class="admin-field">
+                  <span>Catégorie</span>
+                  <select id="prod-category">
+                    <option value="tshirt">T-shirts</option>
+                    <option value="longsleeve">Manches Longues</option>
+                  </select>
+                </label>
+
+                <label class="admin-field">
+                  <span>Disponibilité</span>
+                  <select id="prod-instock">
+                    <option value="true">En stock</option>
+                    <option value="false">Épuisé / Rupture</option>
+                  </select>
+                </label>
+
+                <label class="admin-field admin-field-span2">
+                  <span>Badge affiché</span>
+                  <input type="text" id="prod-badge" placeholder="Ex : EXCLUSIF YODO" value="EXCLUSIF YODO">
+                </label>
+
+                <label class="admin-field admin-field-span2">
+                  <span>Description courte</span>
+                  <textarea id="prod-detail" rows="2" placeholder="Ex : Coton épais 280g · Coupe oversize édition Abidjan"></textarea>
+                </label>
+              </div>
+
+              <div class="admin-check-group">
+                <div class="admin-upload-head">
+                  <span class="admin-group-label">Couleurs disponibles</span>
+                  <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" id="prod-add-color-btn">+ Couleur</button>
+                </div>
+                <div class="admin-colors-editor" id="prod-colors-editor"></div>
+              </div>
+
+              <div class="admin-check-group">
+                <span class="admin-group-label">Tailles disponibles</span>
+                <div class="admin-pill-checks" id="prod-sizes-group">
+                  <label><input type="checkbox" value="XS" checked><span>XS</span></label>
+                  <label><input type="checkbox" value="S" checked><span>S</span></label>
+                  <label><input type="checkbox" value="M" checked><span>M</span></label>
+                  <label><input type="checkbox" value="L" checked><span>L</span></label>
+                  <label><input type="checkbox" value="XL" checked><span>XL</span></label>
+                  <label><input type="checkbox" value="XXL"><span>XXL</span></label>
+                </div>
+              </div>
+
+              <div class="admin-check-group">
+                <span class="admin-group-label">Collections</span>
+                <div class="admin-pill-checks">
+                  <label><input type="checkbox" id="prod-aud-homme" checked><span>Homme</span></label>
+                  <label><input type="checkbox" id="prod-aud-femme" checked><span>Femme</span></label>
+                  <label><input type="checkbox" id="prod-streetwear" checked><span>Streetwear</span></label>
+                </div>
+              </div>
+
+              <div class="admin-upload-block">
+                <div class="admin-upload-head">
+                  <span class="admin-group-label">Photos du produit</span>
+                  <label class="admin-btn admin-btn-outline admin-btn-sm admin-upload-label">
+                    <input type="file" id="prod-photo-input" accept="image/jpeg,image/png,image/webp" hidden>
+                    + Ajouter une photo
+                  </label>
+                </div>
+                <p class="admin-hint" id="upload-status-hint">JPG, PNG ou WebP (3 Mo max). La première photo est l'image principale.</p>
+                <div class="admin-photo-gallery" id="prod-photo-gallery"></div>
+              </div>
+
+              <div class="admin-form-actions">
+                <button type="button" class="admin-btn admin-btn-ghost" id="editor-reset-btn">Réinitialiser</button>
+                <button type="submit" class="admin-btn admin-btn-primary" id="editor-save-btn">Publier cet article</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 2: ORDERS -->
+        <section class="admin-panel" id="tab-orders" data-panel="orders" hidden>
+          <header class="admin-panel-header">
+            <div>
+              <p class="admin-kicker">Transactions temps réel</p>
+              <h2>Commandes &amp; Paiements SasPay</h2>
+            </div>
+            <div class="admin-header-actions">
+              <button type="button" class="admin-btn admin-btn-ghost" id="admin-export-orders-btn">Exporter CSV ↓</button>
+              <button type="button" class="admin-btn admin-btn-outline" id="admin-refresh-orders-btn">Actualiser SasPay</button>
+            </div>
+          </header>
+          <div class="admin-filter-bar" id="admin-order-filters" role="group" aria-label="Filtrer les commandes">
+            <button type="button" class="admin-filter-pill is-active" data-order-filter="all">Toutes</button>
+            <button type="button" class="admin-filter-pill" data-order-filter="PAID">Payées</button>
+            <button type="button" class="admin-filter-pill" data-order-filter="PENDING">En attente</button>
+            <button type="button" class="admin-filter-pill" data-order-filter="to_deliver">À livrer</button>
+          </div>
+          <p class="admin-notice" id="admin-orders-notice" hidden></p>
+          <div class="admin-orders-list" id="admin-orders-list"></div>
+        </section>
+
+        <!-- TAB 3: PROMOS & DELIVERY -->
+        <section class="admin-panel" id="tab-promos" data-panel="promos" hidden>
+          <header class="admin-panel-header">
+            <div>
+              <p class="admin-kicker">Conversion &amp; Logistique</p>
+              <h2>Codes promo &amp; Tarifs de livraison</h2>
+            </div>
+          </header>
+
+          <form class="admin-card-section" id="admin-promos-form" novalidate>
+            <h3>Tarifs de livraison (F CFA)</h3>
+            <div class="admin-form-grid">
+              <label class="admin-field">
+                <span>Seuil livraison offerte Abidjan (F CFA)</span>
+                <input type="number" id="cfg-free-threshold" min="0" step="500" value="25000">
+              </label>
+              <label class="admin-field">
+                <span>Frais Abidjan Express 24h (F CFA)</span>
+                <input type="number" id="cfg-abidjan-fee" min="0" step="500" value="1500">
+              </label>
+              <label class="admin-field">
+                <span>Frais Intérieur du pays (F CFA)</span>
+                <input type="number" id="cfg-interieur-fee" min="0" step="500" value="3000">
+              </label>
+            </div>
+
+            <div class="admin-divider"></div>
+
+            <h3>Codes promo actifs</h3>
+            <div class="admin-promo-list" id="admin-promo-list"></div>
+
+            <div class="admin-add-promo-row">
+              <input type="text" id="new-promo-code" placeholder="Nouveau code (ex : SOLDES20)" maxlength="20">
+              <input type="number" id="new-promo-percent" min="1" max="80" placeholder="% remise" value="15">
+              <button type="button" class="admin-btn admin-btn-outline" id="add-promo-btn">+ Ajouter</button>
+            </div>
+
+            <div class="admin-form-actions">
+              <button type="submit" class="admin-btn admin-btn-primary" id="save-promos-btn">Publier promos &amp; livraison</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- TAB 4: SITE SETTINGS -->
+        <section class="admin-panel" id="tab-settings" data-panel="settings" hidden>
+          <header class="admin-panel-header">
+            <div>
+              <p class="admin-kicker">Vitrine publique</p>
+              <h2>Apparence &amp; Paramètres du site</h2>
+            </div>
+          </header>
+
+          <form class="admin-card-section" id="admin-settings-form" novalidate>
+            <h3>Bandeau &amp; Contact WhatsApp</h3>
+            <div class="admin-form-grid">
+              <label class="admin-field admin-field-span2">
+                <span>Bandeau d'annonce en haut du site</span>
+                <input type="text" id="cfg-announcement" maxlength="180" placeholder="YODO Clothing Brand ✳ Livraison offerte…">
+              </label>
+              <label class="admin-field">
+                <span>Numéro WhatsApp Principal (avec 225)</span>
+                <input type="text" id="cfg-wa-primary" placeholder="2250708924626">
+              </label>
+              <label class="admin-field">
+                <span>Numéro WhatsApp Secondaire (avec 225)</span>
+                <input type="text" id="cfg-wa-secondary" placeholder="2250504802922">
+              </label>
+            </div>
+
+            <div class="admin-preview-banner">
+              <span>Aperçu du bandeau :</span>
+              <div class="admin-preview-bar" id="cfg-announcement-preview"></div>
+            </div>
+
+            <div class="admin-divider"></div>
+
+            <h3>Page d'accueil (Hero)</h3>
+            <div class="admin-form-grid">
+              <label class="admin-field admin-field-span2">
+                <span>Note de saison (au-dessus du titre)</span>
+                <input type="text" id="cfg-hero-season" maxlength="80" placeholder="YODO Clothing Brand · Homme & Femme">
+              </label>
+              <label class="admin-field">
+                <span>Grand titre — Ligne 1</span>
+                <input type="text" id="cfg-hero-title1" maxlength="50" placeholder="Nos créations.">
+              </label>
+              <label class="admin-field">
+                <span>Grand titre — Ligne 2</span>
+                <input type="text" id="cfg-hero-title2" maxlength="50" placeholder="Votre style.">
+              </label>
+              <label class="admin-field admin-field-span2">
+                <span>Phrase d'introduction</span>
+                <textarea id="cfg-hero-intro" rows="2" maxlength="200" placeholder="Des pièces originales conçues avec exigence…"></textarea>
+              </label>
+              <label class="admin-field admin-field-span2">
+                <span>Texte du bouton principal</span>
+                <input type="text" id="cfg-hero-cta" maxlength="40" placeholder="Découvrir la boutique">
+              </label>
+            </div>
+
+            <div class="admin-divider"></div>
+
+            <h3>Réseaux sociaux (pied de page)</h3>
+            <div class="admin-form-grid">
+              <label class="admin-field">
+                <span>Instagram (URL complète)</span>
+                <input type="url" id="cfg-social-ig" placeholder="https://instagram.com/votrecompte">
+              </label>
+              <label class="admin-field">
+                <span>TikTok (URL complète)</span>
+                <input type="url" id="cfg-social-tt" placeholder="https://tiktok.com/@votrecompte">
+              </label>
+              <label class="admin-field admin-field-span2">
+                <span>Facebook (URL complète)</span>
+                <input type="url" id="cfg-social-fb" placeholder="https://facebook.com/votrepage">
+              </label>
+            </div>
+
+            <div class="admin-divider"></div>
+
+            <h3>Mode Drop / Maintenance</h3>
+            <div class="admin-maintenance-box">
+              <label class="admin-switch-row">
+                <input type="checkbox" id="cfg-maint-enabled">
+                <span><strong>Activer l'écran « Nouveau drop en préparation »</strong> (affiche un écran de pause sur la boutique publique ; votre espace admin reste accessible)</span>
+              </label>
+              <label class="admin-field">
+                <span>Message affiché aux visiteurs</span>
+                <input type="text" id="cfg-maint-message" maxlength="200" placeholder="Nouveau drop YODO en préparation. La boutique rouvre très bientôt !">
+              </label>
+            </div>
+
+            <div class="admin-form-actions">
+              <button type="submit" class="admin-btn admin-btn-primary" id="save-settings-btn">Publier l'apparence &amp; paramètres</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="../js/admin-page.js"></script>
+  </body>
+</html>

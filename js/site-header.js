@@ -36,3 +36,87 @@ window.addEventListener("storage", (event) => {
   if (event.key === "yodo.cart.v1") updateCartCount();
 });
 window.addEventListener("yodo:cart-updated", updateCartCount);
+
+async function syncStorefrontFromConfig() {
+  try {
+    const configUrl = new URL("../data/store-config.json", import.meta.url);
+    const res = await fetch(configUrl, { cache: "no-cache" });
+    if (!res.ok) return;
+    const cfg = await res.json();
+
+    const banner = document.querySelector(".announcement");
+    if (banner && cfg?.announcement && typeof cfg.announcement === "string") {
+      banner.textContent = cfg.announcement;
+    }
+
+    // Hero dynamic copy on index.html
+    if (cfg?.hero) {
+      const seasonEl = document.querySelector(".season-note");
+      if (seasonEl && cfg.hero.seasonNote) {
+        const dot = document.createElement("span");
+        seasonEl.replaceChildren(dot, document.createTextNode(` ${cfg.hero.seasonNote}`));
+      }
+      const heroTitle = document.querySelector("#hero-title");
+      if (heroTitle && (cfg.hero.titleLine1 || cfg.hero.titleLine2)) {
+        const br = document.createElement("br");
+        const accentSpan = document.createElement("span");
+        accentSpan.textContent = cfg.hero.titleLine2 || "";
+        heroTitle.replaceChildren(document.createTextNode(cfg.hero.titleLine1 || ""), br, accentSpan);
+      }
+      const heroIntro = document.querySelector(".hero-intro");
+      if (heroIntro && cfg.hero.intro) heroIntro.textContent = cfg.hero.intro;
+      const heroCta = document.querySelector(".hero .hero-cta");
+      if (heroCta && cfg.hero.ctaLabel) {
+        const arrow = document.createElement("span");
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↘";
+        heroCta.replaceChildren(document.createTextNode(`${cfg.hero.ctaLabel} `), arrow);
+      }
+    }
+
+    // Social links in footer
+    const footerLinks = document.querySelector(".footer-links");
+    if (footerLinks && cfg?.socials) {
+      const socialEntries = [
+        ["Instagram", cfg.socials.instagram],
+        ["TikTok", cfg.socials.tiktok],
+        ["Facebook", cfg.socials.facebook]
+      ].filter(([, url]) => typeof url === "string" && /^https?:\/\//i.test(url));
+      socialEntries.forEach(([label, url]) => {
+        if (footerLinks.querySelector(`a[data-social="${label}"]`)) return;
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.dataset.social = label;
+        a.textContent = `${label} ↗`;
+        footerLinks.append(a);
+      });
+    }
+
+    // Drop / Maintenance screen on public pages
+    if (cfg?.maintenance?.enabled && !window.location.pathname.endsWith("/admin.html")) {
+      const overlay = document.createElement("div");
+      overlay.style.cssText =
+        "position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:2rem;background:#080808;color:#ffffff;text-align:center;";
+      const box = document.createElement("div");
+      box.style.cssText = "max-width:460px;";
+      const tag = document.createElement("p");
+      tag.style.cssText = "font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#e52335;font-weight:700;margin:0 0 12px;";
+      tag.textContent = "YODO CLOTHING BRAND";
+      const h1 = document.createElement("h1");
+      h1.style.cssText = "font-size:clamp(1.8rem,5vw,2.6rem);margin:0 0 14px;letter-spacing:-.04em;text-transform:uppercase;";
+      h1.textContent = "Nouveau drop bientôt";
+      const msg = document.createElement("p");
+      msg.style.cssText = "font-size:14px;line-height:1.6;color:rgba(255,255,255,.78);margin:0;";
+      msg.textContent = cfg.maintenance.message || "La boutique rouvre très bientôt.";
+      box.append(tag, h1, msg);
+      overlay.append(box);
+      document.body.append(overlay);
+    }
+  } catch {
+    // Keep default HTML on fallback
+  }
+}
+
+syncStorefrontFromConfig();

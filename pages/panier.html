@@ -4,13 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#FFFFFF">
-    <meta name="description" content="Retrouvez votre sélection YODO et préparez votre commande par WhatsApp.">
+    <meta name="description" content="Finalisez votre commande YODO : paiement Mobile Money (Wave, Orange Money, MTN MoMo, Moov), livraison rapide Abidjan ou commande WhatsApp.">
     <title>Votre panier - YODO</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../style.css">
   </head>
   <body>
-    <div class="announcement">YODO Clothing Brand <span aria-hidden="true">✳</span> Commande préparée sur WhatsApp</div>
+    <div class="announcement">YODO Clothing Brand <span aria-hidden="true">✳</span> Livraison offerte à Abidjan dès 25 000 F CFA · Paiement Mobile Money sécurisé</div>
     <header class="site-header">
       <a class="brand" href="../index.html" aria-label="YODO, accueil"><img src="../assets/images/logo-yodo-brand.jpg" alt="YODO"></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
@@ -28,33 +28,245 @@
         <span class="cart-count" data-cart-count>0</span>
       </a>
     </header>
+
     <main class="cart-page section-wrap">
-      <a class="back-link" href="boutique.html">← Continuer mes achats</a>
+      <div class="checkout-topbar">
+        <a class="back-link" href="boutique.html">← Continuer mes achats</a>
+        <ol class="checkout-stepper" aria-label="Étapes de commande">
+          <li class="is-done"><span class="step-num">1</span><span>Panier</span></li>
+          <li class="is-active" aria-current="step"><span class="step-num">2</span><span>Livraison &amp; Paiement</span></li>
+          <li><span class="step-num">3</span><span>Confirmation</span></li>
+        </ol>
+      </div>
+
       <header class="cart-page-heading">
-        <p class="section-kicker">Votre sélection YODO</p>
+        <p class="section-kicker">Checkout Express · YODO Abidjan</p>
         <h1>Le panier <span id="cart-page-count">(0)</span></h1>
       </header>
+
       <p class="cart-page-status" id="cart-page-status" role="status" aria-live="polite"></p>
-      <div class="cart-page-layout">
-        <section class="cart-page-items" id="cart-page-items" aria-label="Articles du panier"></section>
-        <section class="cart-page-summary" id="cart-page-summary" aria-labelledby="cart-total-heading">
-          <h2 id="cart-total-heading">Récapitulatif</h2>
-          <p><span>Sous-total</span><strong id="cart-page-total">0 F CFA</strong></p>
-          <small>Disponibilité immédiate et livraison confirmées par notre équipe WhatsApp.</small>
-          <div class="whatsapp-dual-actions">
-            <a class="button hero-cta checkout-button" id="whatsapp-order" hidden target="_blank" rel="noopener noreferrer">Commander · +225 07 08 92 46 26 <span aria-hidden="true">↗</span></a>
-            <a class="button checkout-button checkout-button-secondary" id="whatsapp-order-2" hidden target="_blank" rel="noopener noreferrer">Commander · +225 05 04 80 29 22 <span aria-hidden="true">↗</span></a>
+
+      <div class="cart-page-layout" id="cart-page-layout">
+        <div class="cart-page-main-col">
+          <div class="shipping-progress-card" id="shipping-progress-card" hidden>
+            <div class="shipping-progress-head">
+              <span class="shipping-progress-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/>
+                  <circle cx="5.5" cy="18.5" r="2.5"/>
+                  <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+              </span>
+              <p id="shipping-progress-text">Plus que <strong>25 000 F CFA</strong> pour débloquer la livraison offerte à Abidjan.</p>
+            </div>
+            <div class="shipping-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="shipping-progress-bar">
+              <div class="shipping-progress-fill" id="shipping-progress-fill"></div>
+            </div>
           </div>
-        </section>
+
+          <section class="cart-page-items" id="cart-page-items" aria-label="Articles du panier"></section>
+
+          <section class="cart-cross-sell" id="cart-cross-sell" aria-labelledby="cross-sell-heading" hidden>
+            <div class="cart-cross-sell-head">
+              <h2 id="cross-sell-heading">Complétez votre look</h2>
+              <span>Ajout rapide en 1 clic</span>
+            </div>
+            <div class="cart-cross-sell-grid" id="cart-cross-sell-grid"></div>
+          </section>
+        </div>
+
+        <aside class="cart-page-summary" id="cart-page-summary" aria-labelledby="cart-total-heading">
+          <div class="summary-header">
+            <h2 id="cart-total-heading">Récapitulatif</h2>
+            <span class="summary-secure-pill">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              </svg>
+              SSL 256-bit
+            </span>
+          </div>
+
+          <div class="summary-totals">
+            <div class="summary-row">
+              <span>Sous-total</span>
+              <strong id="cart-page-subtotal">0 F CFA</strong>
+            </div>
+            <div class="summary-row summary-row-discount" id="summary-discount-row" hidden>
+              <span>Remise <em id="summary-promo-badge"></em></span>
+              <strong id="cart-page-discount">− 0 F CFA</strong>
+            </div>
+            <div class="summary-row">
+              <span id="summary-delivery-label">Livraison (Abidjan 24h)</span>
+              <strong id="cart-page-delivery">1 500 F CFA</strong>
+            </div>
+            <div class="summary-row summary-row-grand">
+              <span>Total à payer</span>
+              <strong id="cart-page-total">0 F CFA</strong>
+            </div>
+          </div>
+
+          <div class="promo-box">
+            <div class="promo-input-row">
+              <input type="text" id="promo-code-input" placeholder="Code promo (ex : YODO10)" aria-label="Code promo" autocomplete="off">
+              <button type="button" class="promo-apply-btn" id="promo-apply-btn">Appliquer</button>
+            </div>
+            <p class="promo-feedback" id="promo-feedback" aria-live="polite"></p>
+          </div>
+
+          <form class="payment-form" id="saspay-checkout-form" novalidate>
+            <fieldset class="checkout-section">
+              <legend>1. Mode de livraison</legend>
+              <div class="delivery-zone-list" role="radiogroup" aria-label="Choisir un mode de livraison">
+                <label class="delivery-zone-option">
+                  <input type="radio" name="deliveryZone" value="abidjan" checked>
+                  <span class="delivery-zone-info">
+                    <strong>Abidjan · Express 24h</strong>
+                    <small>Cocody, Marcory, Plateau, Yopougon…</small>
+                  </span>
+                  <span class="delivery-zone-price" id="zone-price-abidjan">1 500 F</span>
+                </label>
+                <label class="delivery-zone-option">
+                  <input type="radio" name="deliveryZone" value="interieur">
+                  <span class="delivery-zone-info">
+                    <strong>Intérieur du pays · 48-72h</strong>
+                    <small>Expédition sécurisée par gare</small>
+                  </span>
+                  <span class="delivery-zone-price">3 000 F</span>
+                </label>
+                <label class="delivery-zone-option">
+                  <input type="radio" name="deliveryZone" value="retrait">
+                  <span class="delivery-zone-info">
+                    <strong>Retrait boutique</strong>
+                    <small>Abidjan · Prêt sous 2h</small>
+                  </span>
+                  <span class="delivery-zone-price is-free">Gratuit</span>
+                </label>
+              </div>
+              <label class="payment-field delivery-address-field" id="delivery-address-wrap">
+                <span>Commune &amp; quartier de livraison</span>
+                <input type="text" id="checkout-address" name="deliveryAddress" autocomplete="street-address" placeholder="Ex : Cocody Angré 8e tranche, près de la pharmacie" required>
+              </label>
+            </fieldset>
+
+            <fieldset class="checkout-section payment-methods">
+              <legend>
+                <span>2. Paiement Mobile Money</span>
+                <span class="payment-powered">Propulsé par SasPay</span>
+              </legend>
+              <div class="payment-operator-grid" role="radiogroup" aria-label="Choisir un opérateur Mobile Money">
+                <label class="payment-operator-card">
+                  <input type="radio" name="operator" value="wave" checked>
+                  <span class="operator-badge operator-badge-wave" aria-hidden="true">W</span>
+                  <span class="operator-meta">
+                    <span class="operator-name">Wave</span>
+                    <small>Instantané</small>
+                  </span>
+                  <span class="operator-check" aria-hidden="true">✓</span>
+                </label>
+                <label class="payment-operator-card">
+                  <input type="radio" name="operator" value="orange_money">
+                  <span class="operator-badge operator-badge-orange" aria-hidden="true">OM</span>
+                  <span class="operator-meta">
+                    <span class="operator-name">Orange Money</span>
+                    <small>#144# / Max it</small>
+                  </span>
+                  <span class="operator-check" aria-hidden="true">✓</span>
+                </label>
+                <label class="payment-operator-card">
+                  <input type="radio" name="operator" value="mtn_momo">
+                  <span class="operator-badge operator-badge-mtn" aria-hidden="true">MTN</span>
+                  <span class="operator-meta">
+                    <span class="operator-name">MTN MoMo</span>
+                    <small>*133# / MoMo</small>
+                  </span>
+                  <span class="operator-check" aria-hidden="true">✓</span>
+                </label>
+                <label class="payment-operator-card">
+                  <input type="radio" name="operator" value="moov_money">
+                  <span class="operator-badge operator-badge-moov" aria-hidden="true">MV</span>
+                  <span class="operator-meta">
+                    <span class="operator-name">Moov Money</span>
+                    <small>*155# / Flooz</small>
+                  </span>
+                  <span class="operator-check" aria-hidden="true">✓</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="checkout-section">
+              <legend>3. Vos coordonnées</legend>
+              <div class="payment-fields">
+                <label class="payment-field">
+                  <span>Nom complet</span>
+                  <input type="text" id="checkout-name" name="customerName" autocomplete="name" placeholder="Ex : Kouadio Jean" required>
+                </label>
+                <label class="payment-field">
+                  <span>Numéro Mobile Money</span>
+                  <div class="phone-input-group">
+                    <span class="phone-prefix" aria-hidden="true">CI +225</span>
+                    <input type="tel" id="checkout-phone" name="customerPhone" autocomplete="tel-national" inputmode="numeric" placeholder="07 08 92 46 26" required>
+                  </div>
+                </label>
+                <label class="payment-field">
+                  <span>Adresse e-mail (reçu officiel)</span>
+                  <input type="email" id="checkout-email" name="customerEmail" autocomplete="email" placeholder="vous@exemple.com" required>
+                </label>
+              </div>
+            </fieldset>
+
+            <p class="payment-feedback" id="payment-feedback" role="alert" aria-live="polite"></p>
+
+            <button class="button hero-cta checkout-button payment-submit-btn" id="saspay-checkout-btn" type="submit">
+              <span class="payment-btn-inner">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="10" rx="2"/>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                </svg>
+                <span id="saspay-btn-label">Payer par Mobile Money</span>
+              </span>
+              <span class="payment-btn-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <ul class="checkout-trust-strip" aria-label="Garanties YODO">
+              <li>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Sécurisé SasPay</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                <span>Expédié en 24h</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Échange 7 jours</span>
+              </li>
+            </ul>
+          </form>
+
+          <div class="payment-divider" aria-hidden="true"><span>Besoin d'aide ? Commander sur WhatsApp</span></div>
+
+          <div class="whatsapp-compact-actions">
+            <a class="whatsapp-pill-btn" id="whatsapp-order" hidden target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1.1.1-1.8-.1a14 14 0 0 1-5.8-3.6 10.6 10.6 0 0 1-2.5-4.3c-.2-.7 0-1.5.4-2 .3-.3.7-.5 1.1-.5h.8c.3 0 .6.1.8.6.3.7 1 2.4 1.1 2.6.1.2.1.4 0 .6-.2.3-.4.5-.6.8-.2.2-.4.4-.2.8.3.5 1.2 2 2.6 3.2 1.8 1.5 3.2 2 3.7 2.2.4.2.7.1.9-.1.3-.3 1-1.1 1.3-1.5.2-.3.5-.3.8-.2.3.1 2.1 1 2.5 1.2.4.2.6.3.7.5.1.2.1 1.1-.1 1.7Z"/></svg>
+              <span>07 08 92 46 26</span>
+            </a>
+            <a class="whatsapp-pill-btn" id="whatsapp-order-2" hidden target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1.1.1-1.8-.1a14 14 0 0 1-5.8-3.6 10.6 10.6 0 0 1-2.5-4.3c-.2-.7 0-1.5.4-2 .3-.3.7-.5 1.1-.5h.8c.3 0 .6.1.8.6.3.7 1 2.4 1.1 2.6.1.2.1.4 0 .6-.2.3-.4.5-.6.8-.2.2-.4.4-.2.8.3.5 1.2 2 2.6 3.2 1.8 1.5 3.2 2 3.7 2.2.4.2.7.1.9-.1.3-.3 1-1.1 1.3-1.5.2-.3.5-.3.8-.2.3.1 2.1 1 2.5 1.2.4.2.6.3.7.5.1.2.1 1.1-.1 1.7Z"/></svg>
+              <span>05 04 80 29 22</span>
+            </a>
+          </div>
+        </aside>
       </div>
+
       <div class="cart-page-empty" id="cart-page-empty" hidden>
         <span aria-hidden="true">✳</span>
         <h2>Votre panier est vide</h2>
         <p>Choisissez vos articles et leurs variantes pour les retrouver ici.</p>
         <a class="button hero-cta" href="boutique.html">Découvrir la boutique <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="catalog-demo-note">Aucune commande n’est envoyée avant votre validation dans WhatsApp. Les stocks et les modalités de livraison seront confirmés par YODO.</p>
     </main>
+
     <footer class="site-footer">
       <a class="footer-brand" href="../index.html" aria-label="YODO, retour à l’accueil">YODO<span>®</span></a>
       <p>YODO Clothing Brand.</p>

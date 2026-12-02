@@ -1,23 +1,164 @@
 import { PRODUCTS } from "./products.js";
-import { readCart, writeCart } from "./cart-store.js";
+import { addCartLine, readCart, writeCart } from "./cart-store.js";
 
 const itemsContainer = document.querySelector("#cart-page-items");
 const emptyState = document.querySelector("#cart-page-empty");
+const layoutEl = document.querySelector("#cart-page-layout");
 const summary = document.querySelector("#cart-page-summary");
 const status = document.querySelector("#cart-page-status");
 const orderLink = document.querySelector("#whatsapp-order");
 const orderLink2 = document.querySelector("#whatsapp-order-2");
+const checkoutForm = document.querySelector("#saspay-checkout-form");
+const checkoutBtn = document.querySelector("#saspay-checkout-btn");
+const checkoutBtnLabel = document.querySelector("#saspay-btn-label");
+const paymentFeedback = document.querySelector("#payment-feedback");
+
+const shippingProgressCard = document.querySelector("#shipping-progress-card");
+const shippingProgressText = document.querySelector("#shipping-progress-text");
+const shippingProgressBar = document.querySelector("#shipping-progress-bar");
+const shippingProgressFill = document.querySelector("#shipping-progress-fill");
+
+const subtotalEl = document.querySelector("#cart-page-subtotal");
+const discountRowEl = document.querySelector("#summary-discount-row");
+const promoBadgeEl = document.querySelector("#summary-promo-badge");
+const discountEl = document.querySelector("#cart-page-discount");
+const deliveryLabelEl = document.querySelector("#summary-delivery-label");
+const deliveryEl = document.querySelector("#cart-page-delivery");
+const totalEl = document.querySelector("#cart-page-total");
+const zonePriceAbidjanEl = document.querySelector("#zone-price-abidjan");
+const addressWrapEl = document.querySelector("#delivery-address-wrap");
+const addressInputEl = document.querySelector("#checkout-address");
+const phoneInputEl = document.querySelector("#checkout-phone");
+
+const promoInputEl = document.querySelector("#promo-code-input");
+const promoApplyBtn = document.querySelector("#promo-apply-btn");
+const promoFeedbackEl = document.querySelector("#promo-feedback");
+
+const crossSellSection = document.querySelector("#cart-cross-sell");
+const crossSellGrid = document.querySelector("#cart-cross-sell-grid");
+
+const PENDING_PAYMENT_KEY = "yodo.pendingPayment.v1";
+let FREE_SHIPPING_THRESHOLD = 25000;
+
+let DELIVERY_ZONES = {
+  abidjan: { label: "Livraison (Abidjan 24h)", fee: 1500, freeAbove: FREE_SHIPPING_THRESHOLD },
+  interieur: { label: "Livraison (Intérieur 48-72h)", fee: 3000, freeAbove: null },
+  retrait: { label: "Retrait boutique Abidjan", fee: 0, freeAbove: 0 }
+};
+
+let PROMO_CODES = {
+  YODO10: { percent: 10, label: "-10%" },
+  BIENVENUE: { percent: 10, label: "-10%" }
+};
+
+const OPERATOR_LABELS = {
+  wave: "Wave",
+  orange_money: "Orange Money",
+  mtn_momo: "MTN MoMo",
+  moov_money: "Moov Money"
+};
+
 const currency = new Intl.NumberFormat("fr-CI", {
   style: "currency",
   currency: "XOF",
   maximumFractionDigits: 0
 });
+
 const cart = readCart(PRODUCTS);
-const whatsappNumberPrimary = "2250708924626";
-const whatsappNumberSecondary = "2250504802922";
+let whatsappNumberPrimary = "2250708924626";
+let whatsappNumberSecondary = "2250504802922";
+
+async function loadLiveStoreConfig() {
+  try {
+    const res = await fetch(new URL("../data/store-config.json", import.meta.url), { cache: "no-cache" });
+    if (!res.ok) return;
+    const cfg = await res.json();
+    if (Number.isFinite(Number(cfg?.freeShippingThreshold))) {
+      FREE_SHIPPING_THRESHOLD = Number(cfg.freeShippingThreshold);
+    }
+    if (cfg?.deliveryZones) {
+      const z = cfg.deliveryZones;
+      DELIVERY_ZONES = {
+        abidjan: {
+          label: z.abidjan?.label || "Livraison (Abidjan 24h)",
+          fee: Number(z.abidjan?.fee ?? 1500),
+          freeAbove: z.abidjan?.freeEligible !== false ? FREE_SHIPPING_THRESHOLD : null
+        },
+        interieur: {
+          label: z.interieur?.label || "Livraison (Intérieur 48-72h)",
+          fee: Number(z.interieur?.fee ?? 3000),
+          freeAbove: z.interieur?.freeEligible ? FREE_SHIPPING_THRESHOLD : null
+        },
+        retrait: {
+          label: z.retrait?.label || "Retrait boutique Abidjan",
+          fee: 0,
+          freeAbove: 0
+        }
+      };
+    }
+    if (Array.isArray(cfg?.promoCodes)) {
+      const nextPromos = {};
+      for (const p of cfg.promoCodes) {
+        if (p?.active === false) continue;
+        const code = String(p?.code || "").trim().toUpperCase();
+        const percent = Math.round(Number(p?.percent));
+        if (code && percent >= 1 && percent <= 80) {
+          nextPromos[code] = { percent, label: `-${percent}%` };
+        }
+      }
+      PROMO_CODES = nextPromos;
+    }
+    if (cfg?.whatsappPrimary) whatsappNumberPrimary = String(cfg.whatsappPrimary).replace(/\D/g, "");
+    if (cfg?.whatsappSecondary) whatsappNumberSecondary = String(cfg.whatsappSecondary).replace(/\D/g, "");
+    render();
+  } catch {
+    // Keep defaults if config file unavailable
+  }
+}
+
+let activePromoCode = "";
+let activeDeliveryZone = "abidjan";
+let currentIdempotencyKey = generateClientIdempotencyKey();
+
+function generateClientIdempotencyKey() {
+  if (window.crypto?.randomUUID) {
+    return window.crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function isTrustedSasPayUrl(rawUrl) {
+  try {
+    const parsed = new URL(String(rawUrl || ""));
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    return host === "saspay.me" || host.endsWith(".saspay.me");
+  } catch {
+    return false;
+  }
+}
 
 function lineKey(line) {
   return JSON.stringify([line.productId, line.size, line.color]);
+}
+
+function computeTotals() {
+  const lines = [...cart.values()];
+  const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const subtotal = lines.reduce((sum, line) => sum + PRODUCTS[line.productId].price * line.quantity, 0);
+  const promo = PROMO_CODES[activePromoCode] || null;
+  const discount = promo ? Math.round((subtotal * promo.percent) / 100) : 0;
+  const discountedSubtotal = Math.max(0, subtotal - discount);
+  const zone = DELIVERY_ZONES[activeDeliveryZone] || DELIVERY_ZONES.abidjan;
+  const deliveryFee =
+    zone.freeAbove !== null && discountedSubtotal >= zone.freeAbove
+      ? 0
+      : zone.fee;
+  const grandTotal = discountedSubtotal + deliveryFee;
+
+  return { lines, count, subtotal, promo, discount, discountedSubtotal, zone, deliveryFee, grandTotal };
 }
 
 function createCartLine(line) {
@@ -31,17 +172,22 @@ function createCartLine(line) {
   visual.style.backgroundColor = product.color;
   const art = document.createElement("img");
   art.src = `../assets/images/${product.image}`;
-  art.alt = "";
+  art.alt = product.name;
   visual.append(art);
 
   const details = document.createElement("div");
   details.className = "cart-page-line-details";
   const name = document.createElement("h2");
-  name.textContent = product.name;
+  const nameLink = document.createElement("a");
+  nameLink.href = `produit.html?id=${encodeURIComponent(product.id)}`;
+  nameLink.textContent = product.name;
+  name.append(nameLink);
+
   const variant = document.createElement("p");
   variant.textContent = `Taille : ${line.size} · Couleur : ${line.color}`;
   const unitPrice = document.createElement("p");
-  unitPrice.textContent = currency.format(product.price);
+  unitPrice.textContent = `${currency.format(product.price)} / unité`;
+
   const controls = document.createElement("div");
   controls.className = "quantity-control";
 
@@ -75,43 +221,379 @@ function createCartLine(line) {
   return article;
 }
 
-function buildWhatsAppUrl(phoneNumber) {
-  const lines = [...cart.values()].map((line) => {
+function renderCrossSell(lines) {
+  if (!crossSellSection || !crossSellGrid) return;
+  if (lines.length === 0) {
+    crossSellSection.hidden = true;
+    return;
+  }
+
+  const inCartIds = new Set(lines.map((line) => line.productId));
+  const recommendations = Object.values(PRODUCTS)
+    .filter((product) => !inCartIds.has(product.id))
+    .slice(0, 3);
+
+  if (recommendations.length === 0) {
+    crossSellSection.hidden = true;
+    return;
+  }
+
+  crossSellSection.hidden = false;
+  crossSellGrid.replaceChildren(
+    ...recommendations.map((product) => {
+      const card = document.createElement("article");
+      card.className = "cross-sell-card";
+
+      const thumb = document.createElement("a");
+      thumb.className = "cross-sell-thumb";
+      thumb.href = `produit.html?id=${encodeURIComponent(product.id)}`;
+      const img = document.createElement("img");
+      img.src = `../assets/images/${product.image}`;
+      img.alt = product.name;
+      img.loading = "lazy";
+      thumb.append(img);
+
+      const info = document.createElement("div");
+      info.className = "cross-sell-info";
+      const title = document.createElement("h3");
+      title.textContent = product.name;
+      const price = document.createElement("p");
+      price.textContent = currency.format(product.price);
+      info.append(title, price);
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "cross-sell-add-btn";
+      addBtn.dataset.quickAdd = product.id;
+      addBtn.textContent = "+ Ajouter";
+
+      card.append(thumb, info, addBtn);
+      return card;
+    })
+  );
+}
+
+function updateShippingProgress(discountedSubtotal, hasItems) {
+  if (!shippingProgressCard) return;
+  shippingProgressCard.hidden = !hasItems;
+  if (!hasItems) return;
+
+  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - discountedSubtotal);
+  const percent = Math.min(100, Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD) * 100));
+
+  shippingProgressCard.classList.toggle("is-unlocked", remaining === 0);
+  if (shippingProgressFill) shippingProgressFill.style.width = `${percent}%`;
+  if (shippingProgressBar) shippingProgressBar.setAttribute("aria-valuenow", String(percent));
+
+  if (shippingProgressText) {
+    if (remaining === 0) {
+      const strong = document.createElement("strong");
+      strong.textContent = "Livraison offerte débloquée !";
+      shippingProgressText.replaceChildren(
+        strong,
+        document.createTextNode(" Votre commande est livrée gratuitement à Abidjan.")
+      );
+    } else {
+      const strong = document.createElement("strong");
+      strong.textContent = currency.format(remaining);
+      shippingProgressText.replaceChildren(
+        document.createTextNode("Plus que "),
+        strong,
+        document.createTextNode(" pour débloquer la livraison offerte à Abidjan.")
+      );
+    }
+  }
+}
+
+function buildWhatsAppUrl(phoneNumber, totals) {
+  const itemLines = totals.lines.map((line) => {
     const product = PRODUCTS[line.productId];
     return `• ${product.name} (${line.size}, ${line.color}) × ${line.quantity} - ${currency.format(product.price * line.quantity)}`;
   });
-  const total = [...cart.values()].reduce(
-    (sum, line) => sum + PRODUCTS[line.productId].price * line.quantity,
-    0
-  );
+
+  const address = addressInputEl?.value?.trim();
   const message = [
     "Bonjour YODO, je souhaite commander :",
     "",
-    ...lines,
+    ...itemLines,
     "",
-    `Total des articles : ${currency.format(total)}`,
+    `Sous-total : ${currency.format(totals.subtotal)}`,
+    ...(totals.discount > 0 ? [`Remise (${activePromoCode}) : − ${currency.format(totals.discount)}`] : []),
+    `${totals.zone.label} : ${totals.deliveryFee === 0 ? "Offerte" : currency.format(totals.deliveryFee)}`,
+    `Total à payer : ${currency.format(totals.grandTotal)}`,
+    ...(address ? [`Adresse : ${address}`] : []),
     "",
-    "Pouvez-vous me confirmer la disponibilité et les modalités de livraison ?"
+    "Pouvez-vous me confirmer la disponibilité et la livraison ?"
   ].join("\n");
+
   return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 }
 
 function render() {
-  const lines = [...cart.values()];
-  const count = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const total = lines.reduce((sum, line) => sum + PRODUCTS[line.productId].price * line.quantity, 0);
-  document.querySelector("#cart-page-count").textContent = `(${count})`;
-  document.querySelector("#cart-page-total").textContent = currency.format(total);
-  itemsContainer.replaceChildren(...lines.map(createCartLine));
-  emptyState.hidden = lines.length > 0;
-  summary.hidden = lines.length === 0;
-  orderLink.hidden = lines.length === 0;
-  if (orderLink2) orderLink2.hidden = lines.length === 0;
-  if (lines.length > 0) {
-    orderLink.href = buildWhatsAppUrl(whatsappNumberPrimary);
-    if (orderLink2) orderLink2.href = buildWhatsAppUrl(whatsappNumberSecondary);
+  const totals = computeTotals();
+  const hasItems = totals.lines.length > 0;
+
+  document.querySelector("#cart-page-count").textContent = `(${totals.count})`;
+  if (subtotalEl) subtotalEl.textContent = currency.format(totals.subtotal);
+
+  if (discountRowEl) {
+    discountRowEl.hidden = totals.discount <= 0;
+    if (totals.discount > 0) {
+      if (promoBadgeEl) promoBadgeEl.textContent = `(${activePromoCode})`;
+      if (discountEl) discountEl.textContent = `− ${currency.format(totals.discount)}`;
+    }
   }
+
+  if (zonePriceAbidjanEl) {
+    const abidjanFree = totals.discountedSubtotal >= FREE_SHIPPING_THRESHOLD;
+    zonePriceAbidjanEl.textContent = abidjanFree ? "Offerte" : "1 500 F";
+    zonePriceAbidjanEl.classList.toggle("is-free", abidjanFree);
+  }
+
+  if (deliveryLabelEl) deliveryLabelEl.textContent = totals.zone.label;
+  if (deliveryEl) {
+    deliveryEl.textContent = totals.deliveryFee === 0 ? "Offerte" : currency.format(totals.deliveryFee);
+    deliveryEl.classList.toggle("is-free", totals.deliveryFee === 0);
+  }
+
+  if (totalEl) totalEl.textContent = currency.format(totals.grandTotal);
+
+  if (addressWrapEl) {
+    const isPickup = activeDeliveryZone === "retrait";
+    addressWrapEl.hidden = isPickup;
+    if (addressInputEl) addressInputEl.required = !isPickup;
+  }
+
+  itemsContainer.replaceChildren(...totals.lines.map(createCartLine));
+  updateShippingProgress(totals.discountedSubtotal, hasItems);
+  renderCrossSell(totals.lines);
+
+  emptyState.hidden = hasItems;
+  if (layoutEl) layoutEl.hidden = !hasItems;
+  summary.hidden = !hasItems;
+  orderLink.hidden = !hasItems;
+  if (orderLink2) orderLink2.hidden = !hasItems;
+
+  if (hasItems) {
+    orderLink.href = buildWhatsAppUrl(whatsappNumberPrimary, totals);
+    if (orderLink2) orderLink2.href = buildWhatsAppUrl(whatsappNumberSecondary, totals);
+    if (checkoutBtnLabel && !checkoutBtn?.disabled) {
+      checkoutBtnLabel.textContent = `Payer ${currency.format(totals.grandTotal)}`;
+    }
+  }
+
   window.dispatchEvent(new Event("yodo:cart-updated"));
+}
+
+function setPaymentFeedback(message, isError = true) {
+  if (!paymentFeedback) return;
+  paymentFeedback.textContent = message;
+  paymentFeedback.classList.toggle("is-info", !isError);
+}
+
+function showCancelledNoticeIfNeeded() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("payment") === "cancelled") {
+    setPaymentFeedback("Le paiement Mobile Money a été annulé. Votre panier est toujours intact.", false);
+  }
+}
+
+function formatLocalPhone(value) {
+  const digits = String(value || "").replace(/\D/g, "").replace(/^225/, "").slice(0, 10);
+  return digits.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
+}
+
+phoneInputEl?.addEventListener("input", () => {
+  phoneInputEl.value = formatLocalPhone(phoneInputEl.value);
+});
+
+checkoutForm?.addEventListener("change", (event) => {
+  currentIdempotencyKey = generateClientIdempotencyKey();
+  if (event.target?.name === "deliveryZone") {
+    activeDeliveryZone = event.target.value;
+    render();
+  }
+});
+
+addressInputEl?.addEventListener("input", () => {
+  const totals = computeTotals();
+  if (totals.lines.length > 0) {
+    orderLink.href = buildWhatsAppUrl(whatsappNumberPrimary, totals);
+    if (orderLink2) orderLink2.href = buildWhatsAppUrl(whatsappNumberSecondary, totals);
+  }
+});
+
+promoApplyBtn?.addEventListener("click", () => {
+  const code = String(promoInputEl?.value || "").trim().toUpperCase();
+  if (!code) {
+    activePromoCode = "";
+    if (promoFeedbackEl) {
+      promoFeedbackEl.textContent = "";
+      promoFeedbackEl.classList.remove("is-success", "is-error");
+    }
+    render();
+    return;
+  }
+
+  if (PROMO_CODES[code]) {
+    activePromoCode = code;
+    if (promoFeedbackEl) {
+      promoFeedbackEl.textContent = `Code ${code} appliqué (${PROMO_CODES[code].label} sur vos articles).`;
+      promoFeedbackEl.classList.add("is-success");
+      promoFeedbackEl.classList.remove("is-error");
+    }
+    render();
+  } else {
+    activePromoCode = "";
+    if (promoFeedbackEl) {
+      promoFeedbackEl.textContent = "Code promo invalide. Essayez YODO10.";
+      promoFeedbackEl.classList.add("is-error");
+      promoFeedbackEl.classList.remove("is-success");
+    }
+    render();
+  }
+});
+
+promoInputEl?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    promoApplyBtn?.click();
+  }
+});
+
+crossSellGrid?.addEventListener("click", (event) => {
+  const btn = event.target.closest("button[data-quick-add]");
+  if (!btn) return;
+  const product = PRODUCTS[btn.dataset.quickAdd];
+  if (!product) return;
+
+  const defaultSize = product.sizes.includes("M") ? "M" : product.sizes[0];
+  const defaultColor = product.colors[0].name;
+  addCartLine(cart, product, defaultSize, defaultColor);
+  if (writeCart(cart)) {
+    status.textContent = `${product.name} (taille ${defaultSize}) ajouté au panier.`;
+    render();
+  }
+});
+
+if (checkoutForm) {
+  checkoutForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const totals = computeTotals();
+    if (totals.lines.length === 0) {
+      setPaymentFeedback("Votre panier est vide.");
+      return;
+    }
+
+    const formData = new FormData(checkoutForm);
+    const customerName = String(formData.get("customerName") || "").trim();
+    const customerPhone = String(formData.get("customerPhone") || "").trim();
+    const customerEmail = String(formData.get("customerEmail") || "").trim();
+    const operator = String(formData.get("operator") || "wave");
+    const deliveryZone = String(formData.get("deliveryZone") || "abidjan");
+    const deliveryAddress = String(formData.get("deliveryAddress") || "").trim();
+
+    if (deliveryZone !== "retrait" && deliveryAddress.length < 3) {
+      setPaymentFeedback("Veuillez préciser votre commune ou adresse de livraison.");
+      addressInputEl?.focus();
+      return;
+    }
+    if (customerName.length < 2) {
+      setPaymentFeedback("Veuillez indiquer votre nom complet.");
+      document.querySelector("#checkout-name")?.focus();
+      return;
+    }
+    const digits = customerPhone.replace(/\D/g, "");
+    if (digits.length < 8) {
+      setPaymentFeedback("Veuillez saisir un numéro Mobile Money valide (ex : 07 08 92 46 26).");
+      phoneInputEl?.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      setPaymentFeedback("Veuillez saisir une adresse e-mail valide pour recevoir votre reçu.");
+      document.querySelector("#checkout-email")?.focus();
+      return;
+    }
+
+    setPaymentFeedback("", false);
+    if (checkoutBtn) checkoutBtn.disabled = true;
+    if (checkoutBtnLabel) {
+      checkoutBtnLabel.textContent = `Redirection SasPay (${OPERATOR_LABELS[operator] || "Mobile Money"})…`;
+    }
+
+    try {
+      const response = await fetch("/api/create-checkout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "YodoCheckout"
+        },
+        body: JSON.stringify({
+          idempotencyKey: currentIdempotencyKey,
+          items: totals.lines,
+          customerName,
+          customerEmail,
+          customerPhone,
+          operator,
+          deliveryZone,
+          deliveryAddress,
+          promoCode: activePromoCode
+        })
+      });
+
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error(
+          "Le serveur de paiement (/api/create-checkout) n'est pas actif sur cet environnement. Lancez « npm start » ou déployez sur Vercel."
+        );
+      }
+
+      const data = await response.json();
+      if (!response.ok || !data?.checkoutUrl) {
+        throw new Error(data?.error || "Impossible de démarrer le paiement SasPay.");
+      }
+
+      if (!isTrustedSasPayUrl(data.checkoutUrl)) {
+        throw new Error("URL de redirection de paiement non reconnue. Opération bloquée par sécurité.");
+      }
+
+      try {
+        sessionStorage.setItem(
+          PENDING_PAYMENT_KEY,
+          JSON.stringify({
+            orderId: data.orderId,
+            sessionId: data.sessionId,
+            proof: data.proof || "",
+            amount: data.amount,
+            currency: data.currency || "XOF",
+            operator: OPERATOR_LABELS[operator] || operator,
+            deliveryZone: totals.zone.label,
+            deliveryAddress,
+            customerName,
+            customerPhone,
+            items: totals.lines.map((line) => ({
+              name: PRODUCTS[line.productId].name,
+              size: line.size,
+              color: line.color,
+              quantity: line.quantity,
+              subtotal: PRODUCTS[line.productId].price * line.quantity
+            }))
+          })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+
+      window.location.assign(data.checkoutUrl);
+    } catch (error) {
+      setPaymentFeedback(
+        error?.message || "Erreur lors de l'initialisation du paiement. Vous pouvez réessayer ou commander sur WhatsApp."
+      );
+      if (checkoutBtn) checkoutBtn.disabled = false;
+      if (checkoutBtnLabel) checkoutBtnLabel.textContent = `Payer ${currency.format(totals.grandTotal)}`;
+    }
+  });
 }
 
 itemsContainer.addEventListener("click", (event) => {
@@ -142,3 +624,5 @@ itemsContainer.addEventListener("click", (event) => {
 });
 
 render();
+loadLiveStoreConfig();
+showCancelledNoticeIfNeeded();

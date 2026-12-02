@@ -1,0 +1,46 @@
+{
+  "announcement": "YODO Clothing Brand ✳ Livraison offerte à Abidjan dès 25 000 F CFA · Paiement Mobile Money sécurisé",
+  "whatsappPrimary": "2250708924626",
+  "whatsappSecondary": "2250504802922",
+  "freeShippingThreshold": 25000,
+  "deliveryZones": {
+    "abidjan": {
+      "label": "Livraison Abidjan (24h)",
+      "subtitle": "Cocody, Marcory, Plateau, Yopougon…",
+      "fee": 1500,
+      "freeEligible": true
+    },
+    "interieur": {
+      "label": "Intérieur du pays (48-72h)",
+      "subtitle": "Expédition sécurisée par gare",
+      "fee": 3000,
+      "freeEligible": false
+    },
+    "retrait": {
+      "label": "Retrait boutique Abidjan",
+      "subtitle": "Abidjan · Prêt sous 2h",
+      "fee": 0,
+      "freeEligible": false
+    }
+  },
+  "promoCodes": [
+    { "code": "YODO10", "percent": 10, "active": true },
+    { "code": "BIENVENUE", "percent": 10, "active": true }
+  ],
+  "hero": {
+    "seasonNote": "YODO Clothing Brand · Homme & Femme",
+    "titleLine1": "Nos créations.",
+    "titleLine2": "Votre style.",
+    "intro": "Des pièces originales conçues avec exigence, réunies dans la boutique YODO.",
+    "ctaLabel": "Découvrir la boutique"
+  },
+  "socials": {
+    "instagram": "",
+    "tiktok": "",
+    "facebook": ""
+  },
+  "maintenance": {
+    "enabled": false,
+    "message": "Nouveau drop YODO en préparation. La boutique rouvre très bientôt !"
+  }
+}
