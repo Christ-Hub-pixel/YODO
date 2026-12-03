@@ -560,40 +560,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-neymar-eyes-noir": {
-    "id": "tee-neymar-eyes-noir",
-    "name": "T-shirt Neymar Eyes Collage Noir",
-    "detail": "Coupe oversize · Patchwork yeux poitrine & collage dos Neymar",
-    "price": 10000,
-    "badge": "STUDIO",
-    "symbol": "tee-art",
-    "image": "products/tee-neymar-eyes-noir/view-1.jpg",
-    "images": [
-      "products/tee-neymar-eyes-noir/view-1.jpg",
-      "products/tee-neymar-eyes-noir/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Noir Profond",
-        "value": "#141416",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-money-print-noir": {
     "id": "tee-money-print-noir",
     "name": "T-shirt Money Print Noir",
