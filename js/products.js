@@ -185,40 +185,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-money-print-noir": {
-    "id": "tee-money-print-noir",
-    "name": "T-shirt Money Print Noir",
-    "detail": "Coupe oversize · Billet 100$ avant & typographie MONEY au dos",
-    "price": 10000,
-    "badge": "NOUVEAU",
-    "symbol": "tee-art",
-    "image": "products/tee-money-print-noir/view-1.jpg",
-    "images": [
-      "products/tee-money-print-noir/view-1.jpg",
-      "products/tee-money-print-noir/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Noir Profond",
-        "value": "#141416",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-crown-noir": {
     "id": "tee-crown-noir",
     "name": "T-shirt Crown of Thorns Noir",
