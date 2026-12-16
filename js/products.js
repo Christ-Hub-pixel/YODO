@@ -117,40 +117,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-yodo-red-brush-noir": {
-    "id": "tee-yodo-red-brush-noir",
-    "name": "T-shirt YODO Red Brush Noir",
-    "detail": "Coton lourd 280g · Calligraphie YODO rouge & portrait monochrome",
-    "price": 10000,
-    "badge": "EXCLUSIF YODO",
-    "symbol": "tee-art",
-    "image": "products/tee-yodo-red-brush-noir/view-1.jpg",
-    "images": [
-      "products/tee-yodo-red-brush-noir/view-1.jpg",
-      "products/tee-yodo-red-brush-noir/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Noir / Rouge",
-        "value": "#141416",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-asap-flag-bw": {
     "id": "tee-asap-flag-bw",
     "name": "T-shirt A$AP Rocky Flag B&W",
