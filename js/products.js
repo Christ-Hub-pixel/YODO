@@ -184,39 +184,5 @@ export const PRODUCTS = {
         "bg": "#ffffff"
       }
     ]
-  },
-  "tee-crown-noir": {
-    "id": "tee-crown-noir",
-    "name": "T-shirt Crown of Thorns Noir",
-    "detail": "Coton lourd 280g · Visuel monochrome contrasté recto/verso",
-    "price": 10000,
-    "badge": "STUDIO",
-    "symbol": "tee-art",
-    "image": "products/tee-crown-noir/view-1.jpg",
-    "images": [
-      "products/tee-crown-noir/view-1.jpg",
-      "products/tee-crown-noir/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Noir Profond",
-        "value": "#141416",
-        "bg": "#ffffff"
-      }
-    ]
   }
 };
