@@ -185,40 +185,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-mandela-blanc": {
-    "id": "tee-mandela-blanc",
-    "name": "T-shirt Mandela Héritage Blanc",
-    "detail": "Slogan rouge avant · Portrait Nelson Mandela au dos",
-    "price": 10000,
-    "badge": "HÉRITAGE",
-    "symbol": "tee-art",
-    "image": "products/tee-mandela-blanc/view-1.jpg",
-    "images": [
-      "products/tee-mandela-blanc/view-1.jpg",
-      "products/tee-mandela-blanc/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Blanc / Rouge",
-        "value": "#ffffff",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-diffusion-noir": {
     "id": "tee-diffusion-noir",
     "name": "T-shirt Diffusion Edition 001",
