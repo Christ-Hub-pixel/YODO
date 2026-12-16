@@ -218,39 +218,5 @@ export const PRODUCTS = {
         "bg": "#ffffff"
       }
     ]
-  },
-  "ls-kendrick-cap": {
-    "id": "ls-kendrick-cap",
-    "name": "Manches Longues Kendrick Blue Cap",
-    "detail": "Jersey lourd manches longues · Portrait bonnet bleu & dos The Marathon Continues",
-    "price": 15000,
-    "badge": "MANCHES LONGUES",
-    "symbol": "tee-art",
-    "image": "products/ls-kendrick-cap/view-1.jpg",
-    "images": [
-      "products/ls-kendrick-cap/view-1.jpg",
-      "products/ls-kendrick-cap/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "longsleeve",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Blanc / Bleu Royal",
-        "value": "#1652f0",
-        "bg": "#ffffff"
-      }
-    ]
   }
 };
