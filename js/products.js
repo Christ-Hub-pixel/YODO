@@ -185,40 +185,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-tupac-noir": {
-    "id": "tee-tupac-noir",
-    "name": "T-shirt 2Pac Praying Noir",
-    "detail": "Coton lourd 280g · Portrait 2Pac avant & All Eyez On Me au dos",
-    "price": 10000,
-    "badge": "ICÔNE",
-    "symbol": "tee-art",
-    "image": "products/tee-tupac-noir/view-1.jpg",
-    "images": [
-      "products/tee-tupac-noir/view-1.jpg",
-      "products/tee-tupac-noir/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Noir Profond",
-        "value": "#141416",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-kendrick-cap": {
     "id": "tee-kendrick-cap",
     "name": "T-shirt Kendrick Blue Cap",
