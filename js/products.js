@@ -219,40 +219,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "ls-asap-flag-noir": {
-    "id": "ls-asap-flag-noir",
-    "name": "Manches Longues A$AP Flag Noir",
-    "detail": "Jersey lourd manches longues · Portrait & drapeau vintage",
-    "price": 15000,
-    "badge": "MANCHES LONGUES",
-    "symbol": "tee-art",
-    "image": "products/ls-asap-flag-noir/view-1.jpg",
-    "images": [
-      "products/ls-asap-flag-noir/view-1.jpg",
-      "products/ls-asap-flag-noir/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "longsleeve",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Noir Profond",
-        "value": "#141416",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "ls-kendrick-cap": {
     "id": "ls-kendrick-cap",
     "name": "Manches Longues Kendrick Blue Cap",
