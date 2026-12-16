@@ -185,40 +185,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-tupac-blanc": {
-    "id": "tee-tupac-blanc",
-    "name": "T-shirt 2Pac Praying Blanc",
-    "detail": "Coton lourd 280g · Portrait 2Pac avant & All Eyez On Me au dos",
-    "price": 10000,
-    "badge": "ICÔNE",
-    "symbol": "tee-art",
-    "image": "products/tee-tupac-blanc/view-1.jpg",
-    "images": [
-      "products/tee-tupac-blanc/view-1.jpg",
-      "products/tee-tupac-blanc/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Blanc Pur",
-        "value": "#ffffff",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-tupac-noir": {
     "id": "tee-tupac-noir",
     "name": "T-shirt 2Pac Praying Noir",
