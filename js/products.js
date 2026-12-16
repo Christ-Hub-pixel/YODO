@@ -117,41 +117,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-yodo-signature-portrait-noir": {
-    "id": "tee-yodo-signature-portrait-noir",
-    "name": "T-shirt YODO Signature Portrait Noir",
-    "detail": "Coton lourd 280g · Logo YODO chrome, portrait & manche signée",
-    "price": 10000,
-    "badge": "EXCLUSIF YODO",
-    "symbol": "tee-art",
-    "image": "products/tee-yodo-signature-portrait-noir/view-1.jpg",
-    "images": [
-      "products/tee-yodo-signature-portrait-noir/view-1.jpg",
-      "products/tee-yodo-signature-portrait-noir/view-2.jpg",
-      "products/tee-yodo-signature-portrait-noir/view-3.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Noir Profond",
-        "value": "#141416",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-yodo-red-brush-noir": {
     "id": "tee-yodo-red-brush-noir",
     "name": "T-shirt YODO Red Brush Noir",
