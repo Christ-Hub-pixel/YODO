@@ -185,40 +185,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-kendrick-cap": {
-    "id": "tee-kendrick-cap",
-    "name": "T-shirt Kendrick Blue Cap",
-    "detail": "Coton épais 280g · Portrait bonnet bleu & dos The Marathon Continues",
-    "price": 10000,
-    "badge": "NOUVEAU",
-    "symbol": "tee-art",
-    "image": "products/tee-kendrick-cap/view-1.jpg",
-    "images": [
-      "products/tee-kendrick-cap/view-1.jpg",
-      "products/tee-kendrick-cap/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Blanc / Bleu Royal",
-        "value": "#1652f0",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-mandela-blanc": {
     "id": "tee-mandela-blanc",
     "name": "T-shirt Mandela Héritage Blanc",
