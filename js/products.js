@@ -185,40 +185,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-asap-portrait-diffusion": {
-    "id": "tee-asap-portrait-diffusion",
-    "name": "T-shirt A$AP Portrait Diffusion",
-    "detail": "Coton épais 280g · Portrait monochrome avant & dos Diffusion",
-    "price": 10000,
-    "badge": "STUDIO",
-    "symbol": "tee-art",
-    "image": "products/tee-asap-portrait-diffusion/view-1.jpg",
-    "images": [
-      "products/tee-asap-portrait-diffusion/view-1.jpg",
-      "products/tee-asap-portrait-diffusion/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Blanc / Noir",
-        "value": "#f4f4f6",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-tupac-blanc": {
     "id": "tee-tupac-blanc",
     "name": "T-shirt 2Pac Praying Blanc",
