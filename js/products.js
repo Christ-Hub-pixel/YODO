@@ -219,40 +219,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "ls-asap-red-blanc": {
-    "id": "ls-asap-red-blanc",
-    "name": "Manches Longues ASAP Red Blanc",
-    "detail": "Jersey lourd manches longues · Typographie ASAP rouge & dos graphique",
-    "price": 15000,
-    "badge": "MANCHES LONGUES",
-    "symbol": "tee-art",
-    "image": "products/ls-asap-red-blanc/view-1.jpg",
-    "images": [
-      "products/ls-asap-red-blanc/view-1.jpg",
-      "products/ls-asap-red-blanc/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "longsleeve",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Blanc / Rouge",
-        "value": "#E51F35",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "ls-asap-flag-white": {
     "id": "ls-asap-flag-white",
     "name": "Manches Longues A$AP Flag Blanc",
