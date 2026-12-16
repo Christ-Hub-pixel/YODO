@@ -49,40 +49,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-yodoland-africa": {
-    "id": "tee-yodoland-africa",
-    "name": "T-shirt YODOLAND Afrique",
-    "detail": "Coton épais 280g · Logo YODO & carte Afrique YODOLAND",
-    "price": 10000,
-    "badge": "EXCLUSIF YODO",
-    "symbol": "tee-art",
-    "image": "products/tee-yodoland-africa/view-1.jpg",
-    "images": [
-      "products/tee-yodoland-africa/view-1.jpg",
-      "products/tee-yodoland-africa/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Blanc / Rouge",
-        "value": "#ffffff",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-yodo-abidjan-camo": {
     "id": "tee-yodo-abidjan-camo",
     "name": "T-shirt YODO CB Abidjan",
