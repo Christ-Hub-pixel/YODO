@@ -117,40 +117,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-asap-flag-bw": {
-    "id": "tee-asap-flag-bw",
-    "name": "T-shirt A$AP Rocky Flag B&W",
-    "detail": "Coton épais 280g · Sérigraphie recto/verso A$AP Rocky",
-    "price": 10000,
-    "badge": "NOUVEAU",
-    "symbol": "tee-art",
-    "image": "products/tee-asap-flag-bw/view-1.jpg",
-    "images": [
-      "products/tee-asap-flag-bw/view-1.jpg",
-      "products/tee-asap-flag-bw/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Blanc / Noir",
-        "value": "#f4f4f6",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-asap-flag-color": {
     "id": "tee-asap-flag-color",
     "name": "T-shirt A$AP Rocky Flag Color",
