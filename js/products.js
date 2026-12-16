@@ -219,40 +219,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "ls-asap-flag-white": {
-    "id": "ls-asap-flag-white",
-    "name": "Manches Longues A$AP Flag Blanc",
-    "detail": "Jersey lourd manches longues · Visuel drapeau couleur recto/verso",
-    "price": 15000,
-    "badge": "MANCHES LONGUES",
-    "symbol": "tee-art",
-    "image": "products/ls-asap-flag-white/view-1.jpg",
-    "images": [
-      "products/ls-asap-flag-white/view-1.jpg",
-      "products/ls-asap-flag-white/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "longsleeve",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Blanc Pur",
-        "value": "#ffffff",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "ls-asap-flag-noir": {
     "id": "ls-asap-flag-noir",
     "name": "Manches Longues A$AP Flag Noir",
