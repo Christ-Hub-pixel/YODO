@@ -185,40 +185,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-diffusion-noir": {
-    "id": "tee-diffusion-noir",
-    "name": "T-shirt Diffusion Edition 001",
-    "detail": "Coton lourd 280g · Visuel avant smoke & dos Diffusion",
-    "price": 10000,
-    "badge": "ÉDITION 001",
-    "symbol": "tee-art",
-    "image": "products/tee-diffusion-noir/view-1.jpg",
-    "images": [
-      "products/tee-diffusion-noir/view-1.jpg",
-      "products/tee-diffusion-noir/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Noir Profond",
-        "value": "#141416",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-money-print-noir": {
     "id": "tee-money-print-noir",
     "name": "T-shirt Money Print Noir",
