@@ -185,40 +185,6 @@ export const PRODUCTS = {
       }
     ]
   },
-  "tee-asap-collage-floral": {
-    "id": "tee-asap-collage-floral",
-    "name": "T-shirt A$AP Collage Floral",
-    "detail": "Coupe oversize · Lettrage collage avant & portrait floral dos",
-    "price": 10000,
-    "badge": "STUDIO",
-    "symbol": "tee-art",
-    "image": "products/tee-asap-collage-floral/view-1.jpg",
-    "images": [
-      "products/tee-asap-collage-floral/view-1.jpg",
-      "products/tee-asap-collage-floral/view-2.jpg"
-    ],
-    "color": "#ffffff",
-    "category": "tshirt",
-    "streetwear": true,
-    "audiences": [
-      "homme",
-      "femme"
-    ],
-    "sizes": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL"
-    ],
-    "colors": [
-      {
-        "name": "Blanc Pur",
-        "value": "#ffffff",
-        "bg": "#ffffff"
-      }
-    ]
-  },
   "tee-asap-portrait-diffusion": {
     "id": "tee-asap-portrait-diffusion",
     "name": "T-shirt A$AP Portrait Diffusion",
