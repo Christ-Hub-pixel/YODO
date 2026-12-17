@@ -217,5 +217,38 @@ export const PRODUCTS = {
         "bg": "#ffffff"
       }
     ]
+  },
+  "t-shirt-yodo-yodocb": {
+    "id": "t-shirt-yodo-yodocb",
+    "name": "T-shirt YODO YODOCB",
+    "detail": "Coton épais 280g · Édition YODO",
+    "price": 10000,
+    "badge": "EXCLUSIF YODO",
+    "symbol": "tee-art",
+    "image": "products/article/view-1797532580311-3168e9.webp",
+    "images": [
+      "products/article/view-1797532580311-3168e9.webp",
+      "products/article/view-1797532614388-6903d1.webp"
+    ],
+    "color": "#ffffff",
+    "category": "tshirt",
+    "streetwear": true,
+    "inStock": true,
+    "audiences": [
+      "homme",
+      "femme"
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      {
+        "name": "Blanc",
+        "value": "#ffffff",
+        "bg": "#ffffff"
+      }
+    ]
   }
 };
