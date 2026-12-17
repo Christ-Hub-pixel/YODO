@@ -184,5 +184,38 @@ export const PRODUCTS = {
         "bg": "#ffffff"
       }
     ]
+  },
+  "t-shirt-yodo-we-are-all-well-in-yodo-yodoland": {
+    "id": "t-shirt-yodo-we-are-all-well-in-yodo-yodoland",
+    "name": "T-shirt YODO WE ARE ALL WELL IN YODO yodoland",
+    "detail": "Coton épais 280g · Édition YODO",
+    "price": 10000,
+    "badge": "EXCLUSIF YODO",
+    "symbol": "tee-art",
+    "image": "products/article/view-1797532151041-dcc1ad.jpg",
+    "images": [
+      "products/article/view-1797532151041-dcc1ad.jpg",
+      "products/article/view-1797532181838-6ea65a.webp"
+    ],
+    "color": "#ffffff",
+    "category": "tshirt",
+    "streetwear": true,
+    "inStock": true,
+    "audiences": [
+      "homme",
+      "femme"
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      {
+        "name": "Blanc",
+        "value": "#141416",
+        "bg": "#ffffff"
+      }
+    ]
   }
 };
