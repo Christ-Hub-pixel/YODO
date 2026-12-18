@@ -86,7 +86,8 @@ export const PRODUCTS = {
     "id": "tee-yodo-its-us-noir",
     "name": "T-shirt YODO It's Us Never Them",
     "detail": "Coton lourd 280g · Logo YODO poitrine & dos typographique",
-    "price": 10000,
+    "price": 9900,
+    "compareAtPrice": 10000,
     "badge": "EXCLUSIF YODO",
     "symbol": "tee-art",
     "image": "products/tee-yodo-its-us-noir/view-1.jpg",
@@ -97,20 +98,19 @@ export const PRODUCTS = {
     "color": "#ffffff",
     "category": "tshirt",
     "streetwear": true,
+    "inStock": true,
     "audiences": [
       "homme",
       "femme"
     ],
     "sizes": [
-      "XS",
-      "S",
       "M",
       "L",
       "XL"
     ],
     "colors": [
       {
-        "name": "Noir / Or",
+        "name": "Noir",
         "value": "#141416",
         "bg": "#ffffff"
       }
