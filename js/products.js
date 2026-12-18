@@ -18,7 +18,8 @@ export const PRODUCTS = {
     "id": "tee-yodoland-abidjan",
     "name": "T-shirt YODOLAND Abidjan",
     "detail": "Coton épais 280g · Logo YODOLAND Abidjan exclusif",
-    "price": 10000,
+    "price": 9900,
+    "compareAtPrice": 10000,
     "badge": "EXCLUSIF YODO",
     "symbol": "tee-art",
     "image": "products/tee-yodoland-abidjan/view-1.jpg",
@@ -35,15 +36,13 @@ export const PRODUCTS = {
       "femme"
     ],
     "sizes": [
-      "XS",
-      "S",
       "M",
       "L",
       "XL"
     ],
     "colors": [
       {
-        "name": "Blanc / Rouge & Bleu",
+        "name": "Blanc",
         "value": "#ffffff",
         "bg": "#ffffff"
       }
