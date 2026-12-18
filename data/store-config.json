@@ -2,18 +2,18 @@
   "announcement": "YODO Clothing Brand ✳ Livraison offerte à Abidjan dès 25 000 F CFA · Paiement Mobile Money sécurisé",
   "whatsappPrimary": "2250708924626",
   "whatsappSecondary": "2250504802922",
-  "freeShippingThreshold": 25000,
+  "freeShippingThreshold": 0,
   "deliveryZones": {
     "abidjan": {
       "label": "Livraison Abidjan (24h)",
       "subtitle": "Cocody, Marcory, Plateau, Yopougon…",
-      "fee": 1500,
+      "fee": 0,
       "freeEligible": true
     },
     "interieur": {
       "label": "Intérieur du pays (48-72h)",
       "subtitle": "Expédition sécurisée par gare",
-      "fee": 3000,
+      "fee": 3500,
       "freeEligible": false
     },
     "retrait": {
