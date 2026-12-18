@@ -24,8 +24,11 @@
     }
   },
   "promoCodes": [
-    { "code": "YODO10", "percent": 10, "active": true },
-    { "code": "BIENVENUE", "percent": 10, "active": true }
+    {
+      "code": "BIENVENUE",
+      "percent": 10,
+      "active": true
+    }
   ],
   "hero": {
     "seasonNote": "YODO Clothing Brand · Homme & Femme",
