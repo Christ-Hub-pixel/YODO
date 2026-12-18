@@ -188,7 +188,8 @@ export const PRODUCTS = {
     "id": "t-shirt-yodo-we-are-all-well-in-yodo-yodoland",
     "name": "T-shirt YODO WE ARE ALL WELL IN YODO yodoland",
     "detail": "Coton épais 280g · Édition YODO",
-    "price": 10000,
+    "price": 9900,
+    "compareAtPrice": 10000,
     "badge": "EXCLUSIF YODO",
     "symbol": "tee-art",
     "image": "products/article/view-1797532151041-dcc1ad.jpg",
@@ -211,7 +212,7 @@ export const PRODUCTS = {
     ],
     "colors": [
       {
-        "name": "Blanc",
+        "name": "Noir",
         "value": "#141416",
         "bg": "#ffffff"
       }
