@@ -154,7 +154,8 @@ export const PRODUCTS = {
     "id": "tee-asap-red",
     "name": "T-shirt ASAP Red Edition",
     "detail": "Coupe boxy · Typographie ASAP rouge & dos graphique",
-    "price": 10000,
+    "price": 9900,
+    "compareAtPrice": 10000,
     "badge": "ARCHIVE",
     "symbol": "tee-art",
     "image": "products/tee-asap-red/view-1.jpg",
@@ -165,21 +166,20 @@ export const PRODUCTS = {
     "color": "#ffffff",
     "category": "tshirt",
     "streetwear": true,
+    "inStock": true,
     "audiences": [
       "homme",
       "femme"
     ],
     "sizes": [
-      "XS",
-      "S",
       "M",
       "L",
       "XL"
     ],
     "colors": [
       {
-        "name": "Blanc / Rouge",
-        "value": "#E51F35",
+        "name": "Blanc",
+        "value": "#fafafa",
         "bg": "#ffffff"
       }
     ]
