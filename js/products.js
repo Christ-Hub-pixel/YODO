@@ -120,7 +120,8 @@ export const PRODUCTS = {
     "id": "tee-asap-flag-color",
     "name": "T-shirt A$AP Rocky Flag Color",
     "detail": "Coton épais 280g · Visuel drapeau couleur recto/verso",
-    "price": 10000,
+    "price": 9900,
+    "compareAtPrice": 10000,
     "badge": "ÉDITION",
     "symbol": "tee-art",
     "image": "products/tee-asap-flag-color/view-1.jpg",
@@ -131,13 +132,12 @@ export const PRODUCTS = {
     "color": "#ffffff",
     "category": "tshirt",
     "streetwear": true,
+    "inStock": true,
     "audiences": [
       "homme",
       "femme"
     ],
     "sizes": [
-      "XS",
-      "S",
       "M",
       "L",
       "XL"
