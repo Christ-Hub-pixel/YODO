@@ -52,7 +52,8 @@ export const PRODUCTS = {
     "id": "tee-yodo-abidjan-camo",
     "name": "T-shirt YODO CB Abidjan",
     "detail": "Coton épais 280g · Typographie YODO CB & signature Abidjan",
-    "price": 10000,
+    "price": 9000,
+    "compareAtPrice": 10000,
     "badge": "EXCLUSIF YODO",
     "symbol": "tee-art",
     "image": "products/tee-yodo-abidjan-camo/view-1.jpg",
@@ -63,13 +64,12 @@ export const PRODUCTS = {
     "color": "#ffffff",
     "category": "tshirt",
     "streetwear": true,
+    "inStock": true,
     "audiences": [
       "homme",
       "femme"
     ],
     "sizes": [
-      "XS",
-      "S",
       "M",
       "L",
       "XL"
