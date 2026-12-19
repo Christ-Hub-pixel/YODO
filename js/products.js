@@ -319,5 +319,39 @@ export const PRODUCTS = {
         "bg": "#ffffff"
       }
     ]
+  },
+  "t-shirt-yodo": {
+    "id": "t-shirt-yodo",
+    "name": "T-shirt YODO",
+    "detail": "Coton épais 280g · Édition YODO",
+    "price": 9900,
+    "compareAtPrice": 10000,
+    "badge": "EXCLUSIF YODO RSC BALL",
+    "symbol": "tee-art",
+    "image": "products/article/view-1797638453189-b27c5c.webp",
+    "images": [
+      "products/article/view-1797638453189-b27c5c.webp",
+      "products/article/view-1797638461561-21ff51.webp"
+    ],
+    "color": "#ffffff",
+    "category": "tshirt",
+    "streetwear": true,
+    "inStock": false,
+    "audiences": [
+      "homme",
+      "femme"
+    ],
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      {
+        "name": "Blanc",
+        "value": "#ffffff",
+        "bg": "#ffffff"
+      }
+    ]
   }
 };
