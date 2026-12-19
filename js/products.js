@@ -328,10 +328,10 @@ export const PRODUCTS = {
     "compareAtPrice": 10000,
     "badge": "EXCLUSIF YODO RSC BALL",
     "symbol": "tee-art",
-    "image": "products/article/view-1797638453189-b27c5c.webp",
+    "image": "products/t-shirt-yodo/view-1797652642168-fbfe98.webp",
     "images": [
-      "products/article/view-1797638453189-b27c5c.webp",
-      "products/article/view-1797638461561-21ff51.webp"
+      "products/t-shirt-yodo/view-1797652642168-fbfe98.webp",
+      "products/t-shirt-yodo/view-1797652649572-616bd8.webp"
     ],
     "color": "#ffffff",
     "category": "tshirt",
