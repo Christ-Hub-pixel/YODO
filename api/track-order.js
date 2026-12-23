@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import { getAdminConfig, readRepoFile } from "./_admin.js";
 import {
-  UPSTREAM_TIMEOUT_MS,
   checkRateLimit,
+  fetchAllSasPaySessions,
   getClientIp,
   getSasPayConfig,
   setApiSecurityHeaders
@@ -72,29 +72,15 @@ export default async function handler(req, res) {
   }
 
   try {
-    const response = await fetch(`${saspay.baseUrl}/checkout-sessions/`, {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${saspay.secretKey}`,
-        "Accept": "application/json"
-      },
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
-    });
+    const result = await fetchAllSasPaySessions(saspay, { maxPages: 5 });
 
-    if (!response.ok) {
+    if (!result.ok) {
       return res.status(502).json({
         error: "Impossible de consulter le statut de votre commande pour le moment."
       });
     }
 
-    const payload = await response.json().catch(() => ({}));
-    const rawList = Array.isArray(payload?.data)
-      ? payload.data
-      : Array.isArray(payload?.data?.results)
-        ? payload.data.results
-        : Array.isArray(payload?.results)
-          ? payload.results
-          : [];
+    const rawList = result.sessions;
 
     const matchedSession = rawList.find((session) => {
       const metaOrder = String(session?.metadata?.order_id || "").trim().toUpperCase();
@@ -108,6 +94,7 @@ export default async function handler(req, res) {
     }
 
     let fulfillment = "nouveau";
+    let webhookPaymentStatus = null;
     let updatedAt = matchedSession.created_at || null;
     try {
       const adminCfg = getAdminConfig();
@@ -116,6 +103,9 @@ export default async function handler(req, res) {
         const statusMap = JSON.parse(statusFile.content || "{}");
         if (statusMap[orderId]?.fulfillment) {
           fulfillment = statusMap[orderId].fulfillment;
+        }
+        if (statusMap[orderId]?.paymentStatus) {
+          webhookPaymentStatus = statusMap[orderId].paymentStatus;
         }
         if (statusMap[orderId]?.updatedAt) {
           updatedAt = statusMap[orderId].updatedAt;
@@ -128,7 +118,7 @@ export default async function handler(req, res) {
     const meta = matchedSession.metadata || {};
     return res.status(200).json({
       orderId,
-      paymentStatus: normalizePaymentStatus(matchedSession.status),
+      paymentStatus: webhookPaymentStatus || normalizePaymentStatus(matchedSession.status),
       fulfillment,
       amount: Number(matchedSession.amount ?? matchedSession.net_amount ?? 0),
       currency: matchedSession.currency || "XOF",

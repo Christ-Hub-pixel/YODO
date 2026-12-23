@@ -3,3 +3,17 @@
 .env.*.local
 .vercel
 node_modules
+
+# Archives et médias temporaires à la racine
+/*.zip
+/1*.jpeg
+/2*.jpeg
+/3*.jpeg
+/4*.jpeg
+/5*.jpeg
+/6*.jpeg
+/d1.jpeg
+/d1.txt
+/yodo 3d.mp4
+/multiples/
+/regarder/

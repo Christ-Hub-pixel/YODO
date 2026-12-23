@@ -1,8 +1,8 @@
 import { getAdminConfig, readRepoFile } from "./_admin.js";
 import { loadCustomerVault, readCustomerSession } from "./_customers.js";
 import {
-  UPSTREAM_TIMEOUT_MS,
   checkRateLimit,
+  fetchAllSasPaySessions,
   getClientIp,
   getSasPayConfig,
   setApiSecurityHeaders
@@ -51,14 +51,7 @@ export default async function handler(req, res) {
     const customerPhoneDigits = String(customer.phone || "").replace(/\D/g, "").slice(-8);
 
     const [saspayRes, statusFile] = await Promise.all([
-      fetch(`${saspay.baseUrl}/checkout-sessions/`, {
-        method: "GET",
-        headers: {
-          "Authorization": `Bearer ${saspay.secretKey}`,
-          "Accept": "application/json"
-        },
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
-      }),
+      fetchAllSasPaySessions(saspay, { maxPages: 5 }),
       readRepoFile(getAdminConfig(), "data/orders-status.json").catch(() => ({ exists: false, content: "{}" }))
     ]);
 
@@ -67,14 +60,7 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "Impossible de charger vos commandes SasPay." });
     }
 
-    const payload = await saspayRes.json().catch(() => ({}));
-    const rawList = Array.isArray(payload?.data)
-      ? payload.data
-      : Array.isArray(payload?.data?.results)
-        ? payload.data.results
-        : Array.isArray(payload?.results)
-          ? payload.results
-          : [];
+    const rawList = saspayRes.sessions;
 
     const myOrders = rawList
       .filter((s) => {
@@ -91,7 +77,7 @@ export default async function handler(req, res) {
         const tracked = statusMap[orderId] || {};
         return {
           orderId,
-          paymentStatus: normalizePaymentStatus(s?.status),
+          paymentStatus: tracked.paymentStatus || normalizePaymentStatus(s?.status),
           fulfillment: tracked.fulfillment || "nouveau",
           amount: Number(s?.amount ?? s?.net_amount ?? 0),
           currency: s?.currency || "XOF",

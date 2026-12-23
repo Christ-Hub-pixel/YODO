@@ -1,7 +1,7 @@
 import { readRepoFile, requireAdminRequest, writeRepoFile } from "./_admin.js";
 import {
   MAX_JSON_BYTES,
-  UPSTREAM_TIMEOUT_MS,
+  fetchAllSasPaySessions,
   getSasPayConfig,
   readJsonBody,
   sanitizePlainText
@@ -35,34 +35,20 @@ export default async function handler(req, res) {
 
       if (saspay.configured) {
         try {
-          const response = await fetch(`${saspay.baseUrl}/checkout-sessions/`, {
-            method: "GET",
-            headers: {
-              "Authorization": `Bearer ${saspay.secretKey}`,
-              "Accept": "application/json"
-            },
-            signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
-          });
+          const result = await fetchAllSasPaySessions(saspay, { maxPages: 5 });
 
-          if (response.ok) {
+          if (result.ok) {
             saspayConnected = true;
-            const payload = await response.json().catch(() => ({}));
-            const rawList = Array.isArray(payload?.data)
-              ? payload.data
-              : Array.isArray(payload?.data?.results)
-                ? payload.data.results
-                : Array.isArray(payload?.results)
-                  ? payload.results
-                  : [];
+            const rawList = result.sessions;
 
-            orders = rawList.slice(0, 60).map((session) => {
+            orders = rawList.slice(0, 200).map((session) => {
               const meta = session?.metadata || {};
               const orderId = String(meta.order_id || session?.id || "—");
               const tracked = statusMap[orderId] || {};
               return {
                 orderId,
                 sessionId: String(session?.id || ""),
-                paymentStatus: normalizePaymentStatus(session?.status),
+                paymentStatus: tracked.paymentStatus || normalizePaymentStatus(session?.status),
                 amount: Number(session?.amount ?? session?.net_amount ?? 0),
                 currency: session?.currency || "XOF",
                 customerName: session?.customer_name || "Client YODO",
@@ -80,7 +66,7 @@ export default async function handler(req, res) {
               };
             });
           } else {
-            saspayNotice = `SasPay a répondu avec le statut ${response.status}. Vérifiez votre clé SASPAY_SECRET_KEY.`;
+            saspayNotice = `SasPay a répondu avec le statut ${result.status}. Vérifiez votre clé SASPAY_SECRET_KEY.`;
           }
         } catch {
           saspayNotice = "Impossible de joindre l'API SasPay pour le moment.";
@@ -114,6 +100,7 @@ export default async function handler(req, res) {
     const statusFile = await readRepoFile(adminConfig, "data/orders-status.json");
     const statusMap = statusFile.exists ? JSON.parse(statusFile.content || "{}") : {};
     statusMap[orderId] = {
+      ...(statusMap[orderId] || {}),
       fulfillment,
       note,
       updatedAt: new Date().toISOString()

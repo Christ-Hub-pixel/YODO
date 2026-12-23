@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { getAdminConfig, readRepoFile, writeRepoFile } from "./_admin.js";
 import {
   MAX_WEBHOOK_BYTES,
   checkRateLimit,
@@ -117,8 +118,45 @@ export default async function handler(req, res) {
   }
 
   const eventType = String(event?.event || event?.type || "unknown").slice(0, 64);
-  const orderId = String(event?.data?.metadata?.order_id || event?.data?.id || "n/a").slice(0, 64);
-  console.info(`[SasPay Webhook Verified] event=${eventType} order=${orderId}`);
+  const orderId = String(event?.data?.metadata?.order_id || event?.data?.id || "").trim().slice(0, 64);
+  const rawPaymentStatus = String(event?.data?.status || eventType || "").trim().toUpperCase();
+
+  let paymentStatus = null;
+  if (/SUCCESS|PAID|COMPLETED/.test(rawPaymentStatus)) paymentStatus = "PAID";
+  else if (/FAIL|REJECT|EXPIRE/.test(rawPaymentStatus)) paymentStatus = "FAILED";
+  else if (/CANCEL/.test(rawPaymentStatus)) paymentStatus = "CANCELLED";
+  else if (/PEND/.test(rawPaymentStatus)) paymentStatus = "PENDING";
+
+  console.info(`[SasPay Webhook Verified] event=${eventType} order=${orderId || "n/a"} status=${paymentStatus || "n/a"}`);
+
+  if (orderId && /^[a-zA-Z0-9_-]{4,80}$/.test(orderId) && paymentStatus) {
+    const adminCfg = getAdminConfig();
+    if (adminCfg.storageMode !== "readonly") {
+      try {
+        const statusFile = await readRepoFile(adminCfg, "data/orders-status.json");
+        const statusMap = statusFile.exists ? JSON.parse(statusFile.content || "{}") : {};
+        const prev = statusMap[orderId] || {};
+        statusMap[orderId] = {
+          ...prev,
+          fulfillment: prev.fulfillment || "nouveau",
+          paymentStatus,
+          lastWebhookEvent: eventType,
+          paymentUpdatedAt: new Date().toISOString()
+        };
+        await writeRepoFile(
+          adminCfg,
+          "data/orders-status.json",
+          `${JSON.stringify(statusMap, null, 2)}\n`,
+          `webhook: ${orderId} -> ${paymentStatus}`
+        );
+      } catch (err) {
+        console.error(`[SasPay Webhook Persist Error] order=${orderId}`, err?.message || err);
+        return res.status(500).json({ error: "Impossible d'enregistrer le statut webhook." });
+      }
+    } else {
+      console.warn(`[SasPay Webhook] Mode lecture seule sur Vercel (GITHUB_TOKEN absent), statut non persisté pour ${orderId}`);
+    }
+  }
 
   return res.status(200).json({ received: true });
 }

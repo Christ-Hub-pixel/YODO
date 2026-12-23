@@ -317,3 +317,67 @@ export async function readJsonBody(req, maxBytes = MAX_JSON_BYTES) {
   const raw = (await readBoundedRawBody(req, maxBytes)).trim();
   return raw ? JSON.parse(raw) : {};
 }
+
+function extractSessionList(payload) {
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.data?.results)) return payload.data.results;
+  if (Array.isArray(payload?.results)) return payload.results;
+  return [];
+}
+
+function extractNextPageUrl(payload, baseUrl) {
+  const candidate = payload?.next || payload?.data?.next || payload?.pagination?.next || null;
+  if (!candidate || typeof candidate !== "string") return null;
+  try {
+    const resolved = new URL(candidate, baseUrl);
+    const base = new URL(baseUrl);
+    if (resolved.protocol !== "https:" || resolved.host !== base.host) return null;
+    return resolved.href;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchAllSasPaySessions(config, { maxPages = 5 } = {}) {
+  const collected = [];
+  let nextUrl = `${config.baseUrl}/checkout-sessions/`;
+  let pagesFetched = 0;
+  let lastResponse = null;
+
+  while (nextUrl && pagesFetched < maxPages) {
+    const response = await fetch(nextUrl, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${config.secretKey}`,
+        "Accept": "application/json"
+      },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+    });
+    lastResponse = response;
+
+    if (!response.ok) {
+      if (pagesFetched === 0) {
+        return { ok: false, status: response.status, sessions: [] };
+      }
+      break;
+    }
+
+    const payload = await response.json().catch(() => ({}));
+    const pageItems = extractSessionList(payload);
+    collected.push(...pageItems);
+    pagesFetched += 1;
+
+    const explicitNext = extractNextPageUrl(payload, config.baseUrl);
+    if (explicitNext && explicitNext !== nextUrl) {
+      nextUrl = explicitNext;
+    } else {
+      break;
+    }
+  }
+
+  return {
+    ok: Boolean(lastResponse?.ok || collected.length > 0),
+    status: lastResponse?.status || 200,
+    sessions: collected
+  };
+}
