@@ -104,8 +104,27 @@ export default async function handler(req, res) {
 
   const signature = req.headers["x-webhook-signature"];
   const timestamp = req.headers["x-webhook-timestamp"];
+  const headerEvent = String(req.headers["x-webhook-event"] || "").trim().toLowerCase();
+
+  // Allow SasPay endpoint-creation reachability probes (empty body or webhook.test)
+  // without mutating any state; all real payment events still require strict HMAC verification.
+  const trimmedBody = rawBody.trim();
+  const isEmptyProbe = !trimmedBody || trimmedBody === "{}";
+  let isTestProbe = headerEvent === "webhook.test";
+  if (!isTestProbe && trimmedBody) {
+    try {
+      const parsedProbe = JSON.parse(trimmedBody);
+      const probeEv = String(parsedProbe?.event || parsedProbe?.type || "").trim().toLowerCase();
+      if (probeEv === "webhook.test" || probeEv === "ping") isTestProbe = true;
+    } catch {
+      // Non-JSON body will be rejected below
+    }
+  }
 
   if (!verifyWebhookHmac(rawBody, signature, timestamp, webhookSecret)) {
+    if (isEmptyProbe || isTestProbe) {
+      return res.status(200).json({ ok: true, ping: true });
+    }
     return res.status(401).json({ error: "Signature webhook invalide ou expirée." });
   }
 
