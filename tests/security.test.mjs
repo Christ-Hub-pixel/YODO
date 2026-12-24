@@ -22,6 +22,19 @@ import {
   verifyCustomerPassword
 } from "../api/_customers.js";
 import { PRODUCTS } from "../js/products.js";
+import checkoutHandler from "../api/create-checkout.js";
+import webhookHandler from "../api/saspay-webhook.js";
+
+function createMockRes() {
+  return {
+    statusCode: 200,
+    headers: {},
+    body: null,
+    setHeader(k, v) { this.headers[k.toLowerCase()] = v; },
+    status(code) { this.statusCode = code; return this; },
+    json(payload) { this.body = payload; return this; }
+  };
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -150,5 +163,66 @@ test("catalog products and store config have valid positive prices", () => {
     assert.ok(Number.isSafeInteger(p.price) && p.price >= 100, `Invalid price for ${id}`);
     assert.ok(Array.isArray(p.sizes) && p.sizes.length > 0, `Missing sizes for ${id}`);
     assert.ok(Array.isArray(p.colors) && p.colors.length > 0, `Missing colors for ${id}`);
+  }
+});
+
+test("create-checkout rejects missing security header and unauthenticated requests", async () => {
+  const reqNoHeader = {
+    method: "POST",
+    headers: { host: "localhost:3000", "content-type": "application/json", "x-forwarded-for": "10.0.0.10" },
+    socket: { remoteAddress: "10.0.0.10" },
+    body: {}
+  };
+  const res1 = createMockRes();
+  await checkoutHandler(reqNoHeader, res1);
+  assert.equal(res1.statusCode, 403);
+
+  const reqNoAuth = {
+    method: "POST",
+    headers: {
+      host: "localhost:3000",
+      "content-type": "application/json",
+      "x-requested-with": "YodoCheckout",
+      "x-forwarded-for": "10.0.0.11"
+    },
+    socket: { remoteAddress: "10.0.0.11" },
+    body: {}
+  };
+  const res2 = createMockRes();
+  await checkoutHandler(reqNoAuth, res2);
+  assert.equal(res2.statusCode, 401);
+  assert.equal(res2.body?.authRequired, true);
+});
+
+test("saspay-webhook fails closed without secret and rejects invalid HMAC signature", async () => {
+  const prevSecret = process.env.SASPAY_WEBHOOK_SECRET;
+  delete process.env.SASPAY_WEBHOOK_SECRET;
+
+  try {
+    const resNoSecret = createMockRes();
+    await webhookHandler({
+      method: "POST",
+      headers: { "x-forwarded-for": "10.0.0.20" },
+      socket: { remoteAddress: "10.0.0.20" },
+      body: JSON.stringify({ event: "payment.paid" })
+    }, resNoSecret);
+    assert.equal(resNoSecret.statusCode, 503);
+
+    process.env.SASPAY_WEBHOOK_SECRET = "whsec_test_secret_1234567890";
+    const resBadSig = createMockRes();
+    await webhookHandler({
+      method: "POST",
+      headers: {
+        "x-forwarded-for": "10.0.0.21",
+        "x-webhook-timestamp": String(Math.floor(Date.now() / 1000)),
+        "x-webhook-signature": "0".repeat(64)
+      },
+      socket: { remoteAddress: "10.0.0.21" },
+      body: JSON.stringify({ event: "payment.paid", data: { status: "PAID" } })
+    }, resBadSig);
+    assert.equal(resBadSig.statusCode, 401);
+  } finally {
+    if (prevSecret === undefined) delete process.env.SASPAY_WEBHOOK_SECRET;
+    else process.env.SASPAY_WEBHOOK_SECRET = prevSecret;
   }
 });
