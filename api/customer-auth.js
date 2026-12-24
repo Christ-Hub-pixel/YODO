@@ -1,4 +1,9 @@
 import {
+  createAdminSessionCookie,
+  getAdminConfig,
+  verifyPasswordConstantTime
+} from "./_admin.js";
+import {
   clearCustomerSessionCookie,
   createCustomerSessionCookie,
   generateMatricule,
@@ -163,6 +168,29 @@ export default async function handler(req, res) {
       const password = String(body?.password || "");
       if (!identifier || !password) {
         return res.status(400).json({ error: "Saisissez votre e-mail (ou matricule) et votre mot de passe." });
+      }
+
+      // Seamless Admin login from /pages/compte.html -> sets HttpOnly admin cookie and redirects to admin.html
+      const adminCfg = getAdminConfig();
+      if (adminCfg.configured) {
+        const normalizeName = (val) =>
+          String(val || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .toLowerCase();
+        if (
+          verifyPasswordConstantTime(normalizeName(identifier), normalizeName(adminCfg.adminName)) &&
+          verifyPasswordConstantTime(password, adminCfg.password)
+        ) {
+          res.setHeader("Set-Cookie", createAdminSessionCookie(req, adminCfg.signingKey));
+          return res.status(200).json({
+            authenticated: true,
+            role: "admin",
+            redirectTo: "admin.html"
+          });
+        }
       }
 
       const lowerId = identifier.toLowerCase();

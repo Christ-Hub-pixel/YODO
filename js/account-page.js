@@ -243,6 +243,11 @@ loginForm?.addEventListener("submit", async (e) => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data?.error || "Connexion refusée.");
 
+    if (data?.role === "admin" && data?.redirectTo) {
+      window.location.assign(data.redirectTo);
+      return;
+    }
+
     if (!redirectIfRequested()) {
       renderDashboard(data.customer);
     }
