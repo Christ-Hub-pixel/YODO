@@ -68,8 +68,12 @@ function verifyWebhookHmac(rawBody, signatureHeader, timestampHeader, secret) {
 export default async function handler(req, res) {
   setApiSecurityHeaders(res);
 
+  if (req.method === "GET" || req.method === "HEAD") {
+    return res.status(200).json({ ok: true, service: "yodo-saspay-webhook" });
+  }
+
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, HEAD, POST");
     return res.status(405).json({ error: "Méthode non autorisée." });
   }
 
