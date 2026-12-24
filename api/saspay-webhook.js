@@ -2,8 +2,12 @@ import crypto from "node:crypto";
 import { getAdminConfig, readRepoFile, writeRepoFile } from "./_admin.js";
 import {
   MAX_WEBHOOK_BYTES,
+  UPSTREAM_TIMEOUT_MS,
   checkRateLimit,
   getClientIp,
+  getSasPayConfig,
+  maskPhone,
+  normalizeIvoryCoastPhone,
   readBoundedRawBody,
   setApiSecurityHeaders
 } from "./_saspay.js";
@@ -129,6 +133,9 @@ export default async function handler(req, res) {
 
   console.info(`[SasPay Webhook Verified] event=${eventType} order=${orderId || "n/a"} status=${paymentStatus || "n/a"}`);
 
+  const autoPayoutEnabled = String(process.env.AUTO_PAYOUT_ENABLED || "").trim().toLowerCase() === "true";
+  let autoPayoutResult = null;
+
   if (orderId && /^[a-zA-Z0-9_-]{4,80}$/.test(orderId) && paymentStatus) {
     const adminCfg = getAdminConfig();
     if (adminCfg.storageMode !== "readonly") {
@@ -136,12 +143,18 @@ export default async function handler(req, res) {
         const statusFile = await readRepoFile(adminCfg, "data/orders-status.json");
         const statusMap = statusFile.exists ? JSON.parse(statusFile.content || "{}") : {};
         const prev = statusMap[orderId] || {};
+
+        if (autoPayoutEnabled && paymentStatus === "PAID" && prev.autoPayout?.status !== "initiated") {
+          autoPayoutResult = await triggerOwnerAutoPayout(event?.data || {}, orderId);
+        }
+
         statusMap[orderId] = {
           ...prev,
           fulfillment: prev.fulfillment || "nouveau",
           paymentStatus,
           lastWebhookEvent: eventType,
-          paymentUpdatedAt: new Date().toISOString()
+          paymentUpdatedAt: new Date().toISOString(),
+          ...(autoPayoutResult ? { autoPayout: autoPayoutResult } : {})
         };
         await writeRepoFile(
           adminCfg,
@@ -155,8 +168,95 @@ export default async function handler(req, res) {
       }
     } else {
       console.warn(`[SasPay Webhook] Mode lecture seule sur Vercel (GITHUB_TOKEN absent), statut non persisté pour ${orderId}`);
+      if (autoPayoutEnabled && paymentStatus === "PAID") {
+        autoPayoutResult = await triggerOwnerAutoPayout(event?.data || {}, orderId);
+      }
     }
+  } else if (autoPayoutEnabled && paymentStatus === "PAID") {
+    autoPayoutResult = await triggerOwnerAutoPayout(event?.data || {}, orderId || "YODO");
   }
 
-  return res.status(200).json({ received: true });
+  return res.status(200).json({
+    received: true,
+    ...(autoPayoutResult ? { autoPayout: autoPayoutResult } : {})
+  });
+}
+
+async function triggerOwnerAutoPayout(txData, orderId) {
+  const saspay = getSasPayConfig();
+  if (!saspay.configured) {
+    return { status: "skipped", reason: "saspay_not_configured" };
+  }
+
+  const ownerPhone = normalizeIvoryCoastPhone(process.env.AUTO_PAYOUT_PHONE || "");
+  if (!ownerPhone) {
+    console.error("[Auto-Payout] AUTO_PAYOUT_PHONE manquant ou invalide.");
+    return { status: "skipped", reason: "invalid_owner_phone" };
+  }
+
+  const rawNet = Number(txData?.net_amount ?? txData?.amount ?? 0);
+  const payoutAmount = Math.floor(rawNet);
+  if (!Number.isSafeInteger(payoutAmount) || payoutAmount < 200) {
+    return { status: "skipped", reason: "below_minimum_amount" };
+  }
+
+  const currency = String(txData?.currency || "XOF").trim().toUpperCase();
+  const country = String(process.env.AUTO_PAYOUT_COUNTRY || "CI").trim().toUpperCase();
+  const network = String(process.env.AUTO_PAYOUT_NETWORK || "wave_ci").trim().toLowerCase();
+  const txId = String(txData?.id || orderId || Date.now());
+  const idempotencyKey = crypto
+    .createHash("sha256")
+    .update(`yodo-payout:${txId}:${payoutAmount}:${ownerPhone}`)
+    .digest("hex")
+    .slice(0, 48);
+
+  const payload = {
+    amount: payoutAmount.toFixed(2),
+    currency,
+    country,
+    network,
+    phone: ownerPhone,
+    description: `Reversement automatique YODO · ${orderId}`
+  };
+
+  try {
+    const response = await fetch(`${saspay.baseUrl}/payouts/initialize/`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${saspay.secretKey}`,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Idempotency-Key": idempotencyKey
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+    });
+
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error(
+        `[Auto-Payout Error] status=${response.status} order=${orderId} phone=${maskPhone(ownerPhone)} code=${body?.code || body?.error || "unknown"}`
+      );
+      return {
+        status: "failed",
+        httpStatus: response.status,
+        code: body?.code || body?.error || "payout_rejected",
+        attemptedAt: new Date().toISOString()
+      };
+    }
+
+    const payoutId = body?.data?.id || body?.id || null;
+    console.info(`[Auto-Payout Initiated] order=${orderId} amount=${payoutAmount} ${currency} payoutId=${payoutId}`);
+    return {
+      status: "initiated",
+      payoutId,
+      amount: payoutAmount,
+      currency,
+      network,
+      initiatedAt: new Date().toISOString()
+    };
+  } catch (err) {
+    console.error(`[Auto-Payout Network Error] order=${orderId} msg=${err?.message || "timeout"}`);
+    return { status: "error", reason: "network_error", attemptedAt: new Date().toISOString() };
+  }
 }
