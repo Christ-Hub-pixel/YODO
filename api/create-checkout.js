@@ -291,11 +291,12 @@ export default async function handler(req, res) {
   const baseTotal = discountedSubtotal + deliveryFee;
   const activeFeePercent = operator === "djamo" ? djamoFeePercent : paymentFeePercent;
   const feeRate = activeFeePercent / 100;
-  const paymentFee =
+  const estimatedFee =
     (feeRate > 0 && feeRate < 1) || paymentFeeFixed > 0
       ? Math.ceil((baseTotal + paymentFeeFixed) / (1 - feeRate)) - baseTotal
       : 0;
-  const totalAmount = baseTotal + paymentFee;
+  // SasPay native ADD_ON mode adds exact operator fees on top of amount so net_amount === baseTotal
+  const totalAmount = baseTotal;
 
   if (!Number.isSafeInteger(totalAmount) || totalAmount < MIN_ORDER_XOF || totalAmount > MAX_ORDER_XOF) {
     return res.status(400).json({ error: "Montant de commande hors limites autorisées." });
@@ -338,12 +339,13 @@ export default async function handler(req, res) {
   const saspayPayload = {
     amount: totalAmount.toFixed(2),
     currency: "XOF",
+    country: "CI",
+    fee_charge_mode: "ADD_ON",
     description: `Commande ${orderId} · ${totalQuantity} article${totalQuantity > 1 ? "s" : ""} YODO`,
     customer_email: customerEmail,
     customer_name: customerName,
     customer_phone: normalizedPhone,
     return_url: returnUrl,
-    cancel_url: cancelUrl,
     metadata: {
       order_id: orderId,
       customer_matricule: customerSession.matricule,
@@ -351,7 +353,7 @@ export default async function handler(req, res) {
       delivery_zone: deliveryZone.label,
       delivery_address: deliveryAddress || "Retrait boutique",
       delivery_fee: deliveryFee,
-      payment_fee: paymentFee,
+      estimated_payment_fee: estimatedFee,
       net_target_amount: baseTotal,
       promo_code: promo ? normalizedPromo : "",
       discount_amount: discountAmount,
@@ -408,7 +410,8 @@ export default async function handler(req, res) {
       subtotal: subtotalAmount,
       discount: discountAmount,
       deliveryFee,
-      paymentFee,
+      estimatedFee,
+      feeChargeMode: "ADD_ON",
       amount: totalAmount,
       currency: "XOF",
       env: config.env

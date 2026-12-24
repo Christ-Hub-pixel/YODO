@@ -121,7 +121,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Payload webhook JSON invalide." });
   }
 
-  const eventType = String(event?.event || event?.type || "unknown").slice(0, 64);
+  const eventType = String(req.headers["x-webhook-event"] || event?.event || event?.type || "unknown").slice(0, 64);
+
+  if (eventType.toLowerCase() === "webhook.test") {
+    console.info("[SasPay Webhook Verified] event=webhook.test");
+    return res.status(200).json({ received: true, test: true });
+  }
+
   const orderId = String(event?.data?.metadata?.order_id || event?.data?.id || "").trim().slice(0, 64);
   const rawPaymentStatus = String(event?.data?.status || eventType || "").trim().toUpperCase();
 
@@ -202,7 +208,10 @@ async function triggerOwnerAutoPayout(txData, orderId) {
 
   const currency = String(txData?.currency || "XOF").trim().toUpperCase();
   const country = String(process.env.AUTO_PAYOUT_COUNTRY || "CI").trim().toUpperCase();
-  const network = String(process.env.AUTO_PAYOUT_NETWORK || "wave_ci").trim().toLowerCase();
+  const method = String(process.env.AUTO_PAYOUT_NETWORK || "wave_ci").trim().toLowerCase();
+  const ownerEmail = String(process.env.AUTO_PAYOUT_EMAIL || "contact@yodo.ci").trim();
+  const ownerFirstName = String(process.env.AUTO_PAYOUT_FIRST_NAME || "YODO").trim();
+  const ownerLastName = String(process.env.AUTO_PAYOUT_LAST_NAME || "Store").trim();
   const txId = String(txData?.id || orderId || Date.now());
   const idempotencyKey = crypto
     .createHash("sha256")
@@ -214,8 +223,17 @@ async function triggerOwnerAutoPayout(txData, orderId) {
     amount: payoutAmount.toFixed(2),
     currency,
     country,
-    network,
-    phone: ownerPhone,
+    method,
+    fee_charge_mode: "DEDUCTED",
+    recipient: {
+      msisdn: ownerPhone
+    },
+    customer: {
+      email: ownerEmail,
+      first_name: ownerFirstName,
+      last_name: ownerLastName,
+      phone: ownerPhone
+    },
     description: `Reversement automatique YODO · ${orderId}`
   };
 
@@ -252,7 +270,7 @@ async function triggerOwnerAutoPayout(txData, orderId) {
       payoutId,
       amount: payoutAmount,
       currency,
-      network,
+      method,
       initiatedAt: new Date().toISOString()
     };
   } catch (err) {

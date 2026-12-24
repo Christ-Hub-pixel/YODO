@@ -9,7 +9,7 @@ const SAFE_HOST_REGEX = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/;
 const rateLimitBuckets = new Map();
 
 export function getSasPayConfig() {
-  const secretKey = (process.env.SASPAY_SECRET_KEY || "").trim();
+  const secretKey = (process.env.SASPAY_API_KEY || process.env.SASPAY_SECRET_KEY || "").trim();
   if (!secretKey || !/^sk_(live|test)_[A-Za-z0-9_-]{16,128}$/.test(secretKey)) {
     return {
       configured: false,
@@ -19,9 +19,7 @@ export function getSasPayConfig() {
 
   const explicitEnv = (process.env.SASPAY_ENV || "").trim().toLowerCase();
   const isSandbox = explicitEnv === "sandbox" || (!explicitEnv && secretKey.startsWith("sk_test_"));
-  const baseUrl = isSandbox
-    ? "https://sandbox-api.saspay.me/api/v1"
-    : "https://api.saspay.me/api/v1";
+  const baseUrl = "https://api.saspay.me/api/v1";
 
   const proofSigningKey = crypto
     .createHmac("sha256", secretKey)
@@ -53,7 +51,7 @@ function isLoopbackHost(host) {
 }
 
 export function getSiteOrigin(req) {
-  const configuredUrl = (process.env.SITE_URL || "").trim().replace(/\/+$/, "");
+  const configuredUrl = (process.env.APP_URL || process.env.SITE_URL || "").trim().replace(/\/+$/, "");
   if (configuredUrl) {
     try {
       const parsed = new URL(configuredUrl);

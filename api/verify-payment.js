@@ -125,15 +125,18 @@ export default async function handler(req, res) {
       return res.status(403).json({ error: "Devise de transaction non conforme." });
     }
 
+    const rawNet = data?.net_amount ?? null;
     const rawAmount = data?.amount ?? null;
-    if (rawAmount !== null && rawAmount !== undefined) {
-      const numericAmount = Math.round(Number(rawAmount));
-      if (!Number.isFinite(numericAmount) || numericAmount !== tokenCheck.expectedAmount) {
-        console.error(
-          `[SECURITY ALERT] Amount mismatch for ${orderId}: expected=${tokenCheck.expectedAmount} got=${rawAmount}`
-        );
-        return res.status(403).json({ error: "Le montant payé ne correspond pas au montant de la commande." });
-      }
+    const rawCharged = data?.charged ?? rawAmount ?? null;
+    const candidateAmounts = [rawNet, rawAmount]
+      .filter((v) => v !== null && v !== undefined && Number.isFinite(Number(v)))
+      .map((v) => Math.round(Number(v)));
+
+    if (candidateAmounts.length > 0 && !candidateAmounts.includes(tokenCheck.expectedAmount)) {
+      console.error(
+        `[SECURITY ALERT] Amount mismatch for ${orderId}: expected=${tokenCheck.expectedAmount} got net=${rawNet} amount=${rawAmount}`
+      );
+      return res.status(403).json({ error: "Le montant payé ne correspond pas au montant de la commande." });
     }
 
     const normalizedStatus = normalizeStatus(data?.status);
@@ -143,6 +146,8 @@ export default async function handler(req, res) {
       orderId,
       status: normalizedStatus,
       amount: tokenCheck.expectedAmount,
+      netAmount: rawNet !== null ? Number(rawNet) : tokenCheck.expectedAmount,
+      charged: rawCharged !== null ? Number(rawCharged) : tokenCheck.expectedAmount,
       currency: "XOF"
     });
   } catch (error) {

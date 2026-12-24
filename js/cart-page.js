@@ -428,10 +428,10 @@ function render() {
     if (feeLabelEl) {
       feeLabelEl.textContent =
         PAYMENT_FEE_FIXED > 0
-          ? `Frais paiement (${pctText} % + ${PAYMENT_FEE_FIXED} F)`
-          : `Frais paiement (${pctText} %)`;
+          ? `Frais SasPay ajoutés (${pctText} % + ${PAYMENT_FEE_FIXED} F)`
+          : `Frais SasPay ajoutés (${pctText} %)`;
     }
-    if (feeEl) feeEl.textContent = currency.format(totals.paymentFee);
+    if (feeEl) feeEl.textContent = `≈ ${currency.format(totals.paymentFee)}`;
   }
 
   if (totalEl) totalEl.textContent = currency.format(totals.grandTotal);
