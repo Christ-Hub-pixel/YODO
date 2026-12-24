@@ -2242,6 +2242,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-size: 13px;
   line-height: 1.5;
 }
+.product-tag.is-soldout {
+  background: #e52335;
+  color: #ffffff;
+  border-color: #e52335;
+}
 
 /* Swipeable Gallery Arrows & Dots on Product Detail */
 .product-detail-visual {

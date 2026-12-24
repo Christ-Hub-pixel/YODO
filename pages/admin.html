@@ -81,6 +81,7 @@
             </div>
             <div class="admin-header-actions">
               <input type="search" id="admin-product-search" class="admin-search-input" placeholder="Rechercher un article…" aria-label="Rechercher un article">
+              <button type="button" class="admin-btn admin-btn-outline" id="admin-restore-product-btn" hidden>Restaurer le dernier supprimé</button>
               <button type="button" class="admin-btn admin-btn-primary" id="admin-new-product-btn">+ Nouveau produit</button>
             </div>
           </header>
@@ -119,6 +120,7 @@
               <div class="admin-editor-head">
                 <h3 id="editor-form-title">Nouveau produit</h3>
                 <div class="admin-editor-head-actions">
+                  <button type="button" class="admin-link-muted" id="editor-copy-promo-btn" hidden>Copier promo</button>
                   <a class="admin-link-muted" id="editor-view-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Voir ↗</a>
                   <button type="button" class="admin-link-muted" id="editor-duplicate-btn" hidden>Dupliquer</button>
                   <button type="button" class="admin-link-danger" id="editor-delete-btn" hidden>Supprimer</button>
@@ -191,6 +193,15 @@
                   <label><input type="checkbox" value="L" checked><span>L</span></label>
                   <label><input type="checkbox" value="XL" checked><span>XL</span></label>
                   <label><input type="checkbox" value="XXL"><span>XXL</span></label>
+                  <label><input type="checkbox" value="Unique"><span>Unique</span></label>
+                  <label><input type="checkbox" value="38"><span>38</span></label>
+                  <label><input type="checkbox" value="39"><span>39</span></label>
+                  <label><input type="checkbox" value="40"><span>40</span></label>
+                  <label><input type="checkbox" value="41"><span>41</span></label>
+                  <label><input type="checkbox" value="42"><span>42</span></label>
+                  <label><input type="checkbox" value="43"><span>43</span></label>
+                  <label><input type="checkbox" value="44"><span>44</span></label>
+                  <label><input type="checkbox" value="45"><span>45</span></label>
                 </div>
               </div>
 
@@ -203,21 +214,21 @@
                 </div>
               </div>
 
-              <div class="admin-upload-block">
+              <div class="admin-upload-block" id="prod-drop-zone">
                 <div class="admin-upload-head">
                   <span class="admin-group-label">Photos du produit</span>
                   <label class="admin-btn admin-btn-outline admin-btn-sm admin-upload-label">
-                    <input type="file" id="prod-photo-input" accept="image/jpeg,image/png,image/webp" hidden>
-                    + Ajouter une photo
+                    <input type="file" id="prod-photo-input" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                    + Ajouter photo(s)
                   </label>
                 </div>
-                <p class="admin-hint" id="upload-status-hint">JPG, PNG ou WebP (3 Mo max). La première photo est l'image principale.</p>
+                <p class="admin-hint" id="upload-status-hint">Glissez-déposez plusieurs photos ici (compression WebP auto). La 1re photo est l'image principale.</p>
                 <div class="admin-photo-gallery" id="prod-photo-gallery"></div>
               </div>
 
               <div class="admin-form-actions">
                 <button type="button" class="admin-btn admin-btn-ghost" id="editor-reset-btn">Réinitialiser</button>
-                <button type="submit" class="admin-btn admin-btn-primary" id="editor-save-btn">Publier cet article</button>
+                <button type="submit" class="admin-btn admin-btn-primary" id="editor-save-btn">Publier cet article (Ctrl+S)</button>
               </div>
             </form>
           </div>
@@ -235,6 +246,20 @@
               <button type="button" class="admin-btn admin-btn-outline" id="admin-refresh-orders-btn">Actualiser SasPay</button>
             </div>
           </header>
+          <div class="admin-kpi-grid" id="admin-orders-kpis">
+            <article class="admin-kpi-card">
+              <span>CA encaissé (SasPay)</span>
+              <strong id="kpi-orders-revenue">0 F CFA</strong>
+            </article>
+            <article class="admin-kpi-card">
+              <span>À livrer maintenant</span>
+              <strong id="kpi-orders-to-deliver">0</strong>
+            </article>
+            <article class="admin-kpi-card">
+              <span>En attente de paiement</span>
+              <strong id="kpi-orders-pending">0</strong>
+            </article>
+          </div>
           <div class="admin-filter-bar" id="admin-order-filters" role="group" aria-label="Filtrer les commandes">
             <button type="button" class="admin-filter-pill is-active" data-order-filter="all">Toutes</button>
             <button type="button" class="admin-filter-pill" data-order-filter="PAID">Payées</button>
@@ -315,6 +340,13 @@
             </div>
 
             <div class="admin-preview-banner">
+              <span>Modèles rapides (1 clic) :</span>
+              <div class="admin-preset-chips" id="announcement-presets">
+                <button type="button" class="admin-filter-pill" data-banner="🔥 Nouveau drop YODO en ligne · Stock limité à Abidjan">Drop en ligne</button>
+                <button type="button" class="admin-filter-pill" data-banner="🚚 Livraison offerte à Abidjan dès 25 000 F CFA · Paiement Mobile Money">Livraison offerte</button>
+                <button type="button" class="admin-filter-pill" data-banner="✨ −10% avec le code YODO10 · Valable sur toute la boutique">Promo −10%</button>
+                <button type="button" class="admin-filter-pill" data-banner="⏳ Réassort en préparation · De nouvelles pièces arrivent bientôt">Réassort bientôt</button>
+              </div>
               <span>Aperçu du bandeau :</span>
               <div class="admin-preview-bar" id="cfg-announcement-preview"></div>
             </div>

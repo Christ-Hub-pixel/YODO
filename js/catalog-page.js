@@ -70,7 +70,19 @@ function createProductCard(product, index) {
   visual.style.backgroundColor = product.color;
   visual.setAttribute("aria-label", `Voir ${product.name}`);
 
-  if (product.badge) {
+  const cardComparePrice = product.compareAtPrice || product.oldPrice;
+  if (product.inStock === false) {
+    const tag = document.createElement("span");
+    tag.className = "product-tag bms-pill is-soldout";
+    tag.textContent = "ÉPUISÉ";
+    visual.append(tag);
+  } else if (cardComparePrice && cardComparePrice > product.price) {
+    const pct = Math.round(((cardComparePrice - product.price) / cardComparePrice) * 100);
+    const tag = document.createElement("span");
+    tag.className = "product-tag bms-pill is-soldout";
+    tag.textContent = `-${pct}%`;
+    visual.append(tag);
+  } else if (product.badge) {
     const tag = document.createElement("span");
     tag.className = "product-tag bms-pill";
     tag.textContent = product.badge;
@@ -108,10 +120,11 @@ function createProductCard(product, index) {
 
   const prices = document.createElement("div");
   prices.className = "bms-price-row";
-  if (product.oldPrice && product.oldPrice > product.price) {
+  const comparePrice = product.compareAtPrice || product.oldPrice;
+  if (comparePrice && comparePrice > product.price) {
     const oldP = document.createElement("s");
     oldP.className = "bms-old-price";
-    oldP.textContent = currency.format(product.oldPrice);
+    oldP.textContent = currency.format(comparePrice);
     prices.append(oldP);
   }
   const currentP = document.createElement("span");
@@ -151,7 +164,7 @@ function getVisibleProducts() {
   return getCollectionProducts().filter((product) => {
     const matchesCategory = category === "all"
       || product.category === category
-      || (category === "promo" && Boolean(product.oldPrice));
+      || (category === "promo" && Boolean((product.compareAtPrice || product.oldPrice) > product.price));
     const matchesSearch = `${product.name} ${product.detail} ${product.category}`
       .toLocaleLowerCase("fr")
       .includes(query);
@@ -171,7 +184,7 @@ function updateTabCounts() {
     ensemble: base.filter((p) => p.category === "ensemble").length,
     claquette: base.filter((p) => p.category === "claquette").length,
     casquette: base.filter((p) => p.category === "casquette").length,
-    promo: base.filter((p) => Boolean(p.oldPrice)).length
+    promo: base.filter((p) => Boolean((p.compareAtPrice || p.oldPrice) > p.price)).length
   };
   const labels = {
     all: "TOUT VOIR",

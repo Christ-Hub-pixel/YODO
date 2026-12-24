@@ -25,7 +25,19 @@ if (gridRoot) {
     visual.style.backgroundColor = product.color || "#ffffff";
     visual.setAttribute("aria-label", `Voir ${product.name}`);
 
-    if (product.badge) {
+    const comparePrice = product.compareAtPrice || product.oldPrice;
+    if (product.inStock === false) {
+      const tag = document.createElement("span");
+      tag.className = "product-tag bms-pill is-soldout";
+      tag.textContent = "ÉPUISÉ";
+      visual.append(tag);
+    } else if (comparePrice && comparePrice > product.price) {
+      const pct = Math.round(((comparePrice - product.price) / comparePrice) * 100);
+      const tag = document.createElement("span");
+      tag.className = "product-tag bms-pill is-soldout";
+      tag.textContent = `-${pct}%`;
+      visual.append(tag);
+    } else if (product.badge) {
       const tag = document.createElement("span");
       tag.className = "product-tag bms-pill";
       tag.textContent = product.badge;
@@ -52,10 +64,10 @@ if (gridRoot) {
 
     const prices = document.createElement("div");
     prices.className = "bms-price-row";
-    if (product.oldPrice && product.oldPrice > product.price) {
+    if (comparePrice && comparePrice > product.price) {
       const oldP = document.createElement("s");
       oldP.className = "bms-old-price";
-      oldP.textContent = currency.format(product.oldPrice);
+      oldP.textContent = currency.format(comparePrice);
       prices.append(oldP);
     }
     const price = document.createElement("span");
@@ -74,7 +86,11 @@ if (gridRoot) {
     const map = {
       all: `TOUT VOIR (${all.length})`,
       tshirt: `T-SHIRTS (${all.filter((p) => p.category === "tshirt").length})`,
-      longsleeve: `MANCHES LONGUES (${all.filter((p) => p.category === "longsleeve").length})`
+      longsleeve: `MANCHES LONGUES (${all.filter((p) => p.category === "longsleeve").length})`,
+      bonnet: `BONNETS (${all.filter((p) => p.category === "bonnet").length})`,
+      ensemble: `ENSEMBLES (${all.filter((p) => p.category === "ensemble").length})`,
+      claquette: `CLAQUETTES (${all.filter((p) => p.category === "claquette").length})`,
+      casquette: `CASQUETTES (${all.filter((p) => p.category === "casquette").length})`
     };
     tabs.querySelectorAll("[data-category]").forEach((tab) => {
       const cat = tab.dataset.category;

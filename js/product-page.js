@@ -26,10 +26,12 @@ if (!product) {
 
   const oldPriceEl = document.querySelector("#product-old-price");
   const discountEl = document.querySelector("#product-discount");
-  if (product.oldPrice && product.oldPrice > product.price) {
-    const pct = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+  const comparePrice = product.compareAtPrice || product.oldPrice;
+  const isOutOfStock = product.inStock === false;
+  if (comparePrice && comparePrice > product.price) {
+    const pct = Math.round(((comparePrice - product.price) / comparePrice) * 100);
     if (oldPriceEl) {
-      oldPriceEl.textContent = cfa.format(product.oldPrice);
+      oldPriceEl.textContent = cfa.format(comparePrice);
       oldPriceEl.hidden = false;
     }
     if (discountEl) {
@@ -37,7 +39,24 @@ if (!product) {
       discountEl.hidden = false;
     }
     const stickyAddBtn = document.querySelector("#sticky-add-button");
-    if (stickyAddBtn) stickyAddBtn.textContent = `-${pct}% ! AJOUTER AU PANIER`;
+    if (stickyAddBtn && !isOutOfStock) stickyAddBtn.textContent = `-${pct}% ! AJOUTER AU PANIER`;
+  }
+
+  if (isOutOfStock) {
+    const status = document.querySelector("#product-status");
+    const submitBtn = document.querySelector("#product-form button[type='submit']");
+    const stickyAddBtn = document.querySelector("#sticky-add-button");
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Épuisé / Rupture de stock";
+    }
+    if (stickyAddBtn) {
+      stickyAddBtn.disabled = true;
+      stickyAddBtn.textContent = "ÉPUISÉ";
+    }
+    if (status) {
+      status.textContent = "Cet article est actuellement épuisé.";
+    }
   }
 
   // Favorites synced between desktop & mobile sticky bar
@@ -244,6 +263,10 @@ if (!product) {
 
   const submitAddToCart = () => {
     const status = document.querySelector("#product-status");
+    if (product.inStock === false) {
+      status.textContent = "Cet article est actuellement épuisé et ne peut pas être ajouté au panier.";
+      return;
+    }
     if (!activeColor || !activeSize) {
       status.textContent = "Choisissez une taille et une couleur.";
       return;

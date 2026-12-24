@@ -18,6 +18,7 @@ const navOrdersCount = document.querySelector("#nav-orders-count");
 // Products UI
 const productSearch = document.querySelector("#admin-product-search");
 const productFilterBtns = document.querySelectorAll("#admin-product-filters [data-filter]");
+const restoreProductBtn = document.querySelector("#admin-restore-product-btn");
 const newProductBtn = document.querySelector("#admin-new-product-btn");
 const kpiTotalProducts = document.querySelector("#kpi-total-products");
 const kpiInstockProducts = document.querySelector("#kpi-instock-products");
@@ -26,6 +27,7 @@ const productsListEl = document.querySelector("#admin-products-list");
 
 const productForm = document.querySelector("#admin-product-form");
 const editorTitle = document.querySelector("#editor-form-title");
+const editorCopyPromoBtn = document.querySelector("#editor-copy-promo-btn");
 const editorViewLink = document.querySelector("#editor-view-link");
 const editorDuplicateBtn = document.querySelector("#editor-duplicate-btn");
 const editorDeleteBtn = document.querySelector("#editor-delete-btn");
@@ -34,6 +36,8 @@ const editorSaveBtn = document.querySelector("#editor-save-btn");
 const colorsEditorEl = document.querySelector("#prod-colors-editor");
 const addColorBtn = document.querySelector("#prod-add-color-btn");
 const photoInput = document.querySelector("#prod-photo-input");
+const dropZone = document.querySelector("#prod-drop-zone");
+const categorySelect = document.querySelector("#prod-category");
 const photoGallery = document.querySelector("#prod-photo-gallery");
 const uploadStatusHint = document.querySelector("#upload-status-hint");
 
@@ -43,6 +47,12 @@ const exportOrdersBtn = document.querySelector("#admin-export-orders-btn");
 const orderFilterBtns = document.querySelectorAll("#admin-order-filters [data-order-filter]");
 const ordersNotice = document.querySelector("#admin-orders-notice");
 const ordersListEl = document.querySelector("#admin-orders-list");
+const kpiOrdersRevenue = document.querySelector("#kpi-orders-revenue");
+const kpiOrdersToDeliver = document.querySelector("#kpi-orders-to-deliver");
+const kpiOrdersPending = document.querySelector("#kpi-orders-pending");
+const announcementPresets = document.querySelector("#announcement-presets");
+
+const DRAFT_STORAGE_KEY = "yodo.admin.draft.v1";
 
 // Promos & Settings UI
 const promosForm = document.querySelector("#admin-promos-form");
@@ -69,6 +79,7 @@ let state = {
   orderFilter: "all",
   draftImages: [],
   draftColors: [{ name: "Blanc", value: "#141416", bg: "#ffffff" }],
+  lastDeletedProduct: null,
   storageMode: "local"
 };
 
@@ -211,10 +222,62 @@ function renderPhotoGallery() {
   );
 }
 
+function clearProductDraft() {
+  try {
+    localStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function saveProductDraft() {
+  if (state.selectedProductId) return;
+  try {
+    const draft = {
+      name: document.querySelector("#prod-name").value,
+      price: document.querySelector("#prod-price").value,
+      compareAtPrice: document.querySelector("#prod-compare-price").value,
+      category: document.querySelector("#prod-category").value,
+      badge: document.querySelector("#prod-badge").value,
+      detail: document.querySelector("#prod-detail").value,
+      sizes: [...document.querySelectorAll("#prod-sizes-group input:checked")].map((cb) => cb.value)
+    };
+    if (!draft.name && !draft.compareAtPrice) return;
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function restoreProductDraftIfAny() {
+  try {
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return false;
+    const draft = JSON.parse(raw);
+    if (!draft?.name) return false;
+    document.querySelector("#prod-name").value = draft.name || "";
+    if (draft.price) document.querySelector("#prod-price").value = String(draft.price);
+    document.querySelector("#prod-compare-price").value = draft.compareAtPrice || "";
+    if (draft.category) document.querySelector("#prod-category").value = draft.category;
+    if (draft.badge) document.querySelector("#prod-badge").value = draft.badge;
+    if (draft.detail) document.querySelector("#prod-detail").value = draft.detail;
+    if (Array.isArray(draft.sizes) && draft.sizes.length) {
+      const set = new Set(draft.sizes);
+      document.querySelectorAll("#prod-sizes-group input").forEach((cb) => {
+        cb.checked = set.has(cb.value);
+      });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function populateProductForm(product) {
   if (!product) {
     state.selectedProductId = null;
     editorTitle.textContent = "Nouveau produit";
+    editorCopyPromoBtn.hidden = true;
     editorDeleteBtn.hidden = true;
     editorDuplicateBtn.hidden = true;
     editorViewLink.hidden = true;
@@ -242,6 +305,7 @@ function populateProductForm(product) {
 
   state.selectedProductId = product.id;
   editorTitle.textContent = `Modifier · ${product.name}`;
+  editorCopyPromoBtn.hidden = false;
   editorDeleteBtn.hidden = false;
   editorDuplicateBtn.hidden = false;
   editorViewLink.hidden = false;
@@ -280,6 +344,131 @@ function populateProductForm(product) {
   renderColorsEditor();
   renderPhotoGallery();
   renderProductsList();
+}
+
+const CATEGORY_PRESETS = {
+  tshirt: {
+    price: 10000,
+    badge: "EXCLUSIF YODO",
+    detail: "Coton épais 280g · Édition YODO",
+    sizes: ["XS", "S", "M", "L", "XL"]
+  },
+  longsleeve: {
+    price: 15000,
+    badge: "MANCHES LONGUES",
+    detail: "Jersey lourd · Édition YODO",
+    sizes: ["XS", "S", "M", "L", "XL"]
+  },
+  bonnet: {
+    price: 7000,
+    badge: "BONNET YODO",
+    detail: "Maille douce · Logo brodé YODO",
+    sizes: ["Unique"]
+  },
+  ensemble: {
+    price: 25000,
+    badge: "ENSEMBLE YODO",
+    detail: "Ensemble streetwear & premium YODO",
+    sizes: ["S", "M", "L", "XL"]
+  },
+  claquette: {
+    price: 12000,
+    badge: "CLAQUETTE YODO",
+    detail: "Semelle confort · Édition YODO",
+    sizes: ["40", "41", "42", "43", "44"]
+  },
+  casquette: {
+    price: 8000,
+    badge: "CASQUETTE YODO",
+    detail: "Visière courbée · Broderie YODO",
+    sizes: ["Unique"]
+  }
+};
+
+function buildWhatsappOrderMessage(order) {
+  const first = `Bonjour ${order.customerName}, merci pour votre commande YODO ${order.orderId} (${currency.format(order.amount)}) !`;
+  switch (order.fulfillment) {
+    case "preparation":
+      return `${first} Votre commande est actuellement en cours de préparation.`;
+    case "pret_retrait":
+      return `${first} Votre commande est prête pour le retrait en boutique.`;
+    case "expedie":
+      return `${first} Votre commande vient d'être remise au livreur / expédiée.`;
+    case "livre":
+      return `${first} Merci pour votre confiance ! N'hésitez pas à nous laisser un avis.`;
+    default:
+      return `${first} Nous vous confirmons la bonne réception de votre commande.`;
+  }
+}
+
+async function compressImageToWebpDataUrl(file, maxSide = 1400, quality = 0.82) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Image illisible."));
+      el.src = objectUrl;
+    });
+
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const width = Math.max(1, Math.round(img.naturalWidth * scale));
+    const height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, width, height);
+
+    let dataUrl = canvas.toDataURL("image/webp", quality);
+    if (!dataUrl.startsWith("data:image/webp")) {
+      dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    }
+    return dataUrl;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+async function uploadPhotoFiles(fileList) {
+  const files = [...(fileList || [])].filter((f) => /^image\/(jpeg|jpg|png|webp)$/i.test(f.type));
+  if (files.length === 0) {
+    showToast("Sélectionnez des images JPG, PNG ou WebP.", "error");
+    return;
+  }
+  const remainingSlots = Math.max(0, 6 - state.draftImages.length);
+  if (remainingSlots === 0) {
+    showToast("Maximum 6 photos par produit.", "error");
+    return;
+  }
+  const batch = files.slice(0, remainingSlots);
+  const slugHint = document.querySelector("#prod-id").value || document.querySelector("#prod-name").value || "article";
+  let uploaded = 0;
+
+  for (let i = 0; i < batch.length; i++) {
+    const file = batch[i];
+    uploadStatusHint.textContent = `Compression & envoi (${i + 1}/${batch.length})…`;
+    try {
+      const dataUrl = await compressImageToWebpDataUrl(file);
+      const result = await apiFetch("/api/admin-upload", {
+        method: "POST",
+        body: JSON.stringify({ productSlug: slugHint, dataUrl })
+      });
+      state.draftImages.push(result.imagePath);
+      uploaded += 1;
+      renderPhotoGallery();
+    } catch (err) {
+      showToast(`${file.name} : ${err.message}`, "error");
+    }
+  }
+
+  if (uploaded > 0) {
+    uploadStatusHint.textContent = `${uploaded} photo${uploaded > 1 ? "s" : ""} ajoutée${uploaded > 1 ? "s" : ""} (optimisée${uploaded > 1 ? "s" : ""} WebP). Appuyez sur Ctrl+S pour publier.`;
+    showToast(`${uploaded} photo${uploaded > 1 ? "s" : ""} prête${uploaded > 1 ? "s" : ""} !`);
+  } else {
+    uploadStatusHint.textContent = "Échec de l'envoi des photos.";
+  }
 }
 
 const CATEGORY_LABELS = {
@@ -344,9 +533,31 @@ function renderProductsList() {
       meta.className = "admin-product-row-meta";
       const price = document.createElement("strong");
       price.textContent = currency.format(product.price);
-      const stock = document.createElement("span");
-      stock.className = `admin-stock-badge${product.inStock === false ? " is-out" : ""}`;
+      const stock = document.createElement("button");
+      stock.type = "button";
+      stock.className = `admin-stock-badge admin-stock-toggle${product.inStock === false ? " is-out" : ""}`;
+      stock.title = "Cliquer pour basculer En stock / Épuisé en 1 clic";
       stock.textContent = product.inStock === false ? "Épuisé" : "En stock";
+      stock.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        stock.disabled = true;
+        const nextStock = product.inStock === false;
+        try {
+          const res = await apiFetch("/api/admin-store", {
+            method: "PUT",
+            body: JSON.stringify({ action: "save-product", product: { ...product, inStock: nextStock } })
+          });
+          state.products = res.products;
+          if (state.selectedProductId === product.id) {
+            document.querySelector("#prod-instock").value = nextStock ? "true" : "false";
+          }
+          renderProductsList();
+          showToast(`${product.name} → ${nextStock ? "En stock" : "Épuisé"}`);
+        } catch (err) {
+          showToast(err.message, "error");
+          stock.disabled = false;
+        }
+      });
       meta.append(price, stock);
 
       row.append(img, info, meta);
@@ -409,7 +620,19 @@ function renderPromosAndSettings() {
   );
 }
 
+function updateOrderKpis() {
+  const paidOrders = state.orders.filter((o) => o.paymentStatus === "PAID");
+  const revenue = paidOrders.reduce((sum, o) => sum + Number(o.amount || 0), 0);
+  const toDeliver = paidOrders.filter((o) => o.fulfillment !== "livre" && o.fulfillment !== "annule").length;
+  const pending = state.orders.filter((o) => o.paymentStatus === "PENDING").length;
+
+  if (kpiOrdersRevenue) kpiOrdersRevenue.textContent = currency.format(revenue);
+  if (kpiOrdersToDeliver) kpiOrdersToDeliver.textContent = String(toDeliver);
+  if (kpiOrdersPending) kpiOrdersPending.textContent = String(pending);
+}
+
 function renderOrdersList() {
+  updateOrderKpis();
   const filtered = state.orders.filter((order) => {
     if (state.orderFilter === "PAID") return order.paymentStatus === "PAID";
     if (state.orderFilter === "PENDING") return order.paymentStatus === "PENDING";
@@ -490,41 +713,74 @@ function renderOrdersList() {
       saveOrderBtn.type = "button";
       saveOrderBtn.className = "admin-btn admin-btn-ghost admin-btn-sm";
       saveOrderBtn.textContent = "Enregistrer";
-      saveOrderBtn.addEventListener("click", async () => {
-        saveOrderBtn.disabled = true;
+
+      const updateOrderStatus = async (nextStatus, btnEl) => {
+        if (btnEl) btnEl.disabled = true;
         try {
           await apiFetch("/api/admin-orders", {
             method: "PATCH",
             body: JSON.stringify({
               orderId: order.orderId,
-              fulfillment: select.value,
+              fulfillment: nextStatus,
               note: noteInput.value.trim()
             })
           });
-          order.fulfillment = select.value;
+          order.fulfillment = nextStatus;
           order.note = noteInput.value.trim();
-          showToast(`Suivi de ${order.orderId} enregistré.`);
+          select.value = nextStatus;
+          renderOrdersList();
+          showToast(`${order.orderId} mis à jour.`);
         } catch (err) {
           showToast(err.message, "error");
         } finally {
-          saveOrderBtn.disabled = false;
+          if (btnEl) btnEl.disabled = false;
         }
-      });
+      };
 
+      saveOrderBtn.addEventListener("click", () => updateOrderStatus(select.value, saveOrderBtn));
       controls.append(select, noteInput, saveOrderBtn);
+
+      const quickSteps = document.createElement("div");
+      quickSteps.className = "admin-quick-steps";
+      [
+        ["preparation", "Préparer"],
+        ["expedie", "Expédier"],
+        ["livre", "Livrer"]
+      ].forEach(([val, label]) => {
+        if (order.fulfillment === val) return;
+        const qBtn = document.createElement("button");
+        qBtn.type = "button";
+        qBtn.className = "admin-btn admin-btn-outline admin-btn-sm";
+        qBtn.textContent = label;
+        qBtn.addEventListener("click", () => updateOrderStatus(val, qBtn));
+        quickSteps.append(qBtn);
+      });
 
       if (order.customerPhone) {
         const waDigits = String(order.customerPhone).replace(/\D/g, "");
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "admin-btn admin-btn-ghost admin-btn-sm";
+        copyBtn.textContent = "Copier tél.";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(order.customerPhone);
+            showToast("Numéro copié.");
+          } catch {
+            showToast("Copie impossible sur ce navigateur.", "error");
+          }
+        });
+
         const waBtn = document.createElement("a");
         waBtn.className = "admin-btn admin-btn-outline admin-btn-sm";
         waBtn.target = "_blank";
         waBtn.rel = "noopener noreferrer";
-        waBtn.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Bonjour ${order.customerName}, merci pour votre commande YODO ${order.orderId} !`)}`;
+        waBtn.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(buildWhatsappOrderMessage(order))}`;
         waBtn.textContent = "WhatsApp ↗";
-        controls.append(waBtn);
+        controls.append(copyBtn, waBtn);
       }
 
-      card.append(top, details, controls);
+      card.append(top, details, controls, quickSteps);
       return card;
     })
   );
@@ -610,10 +866,51 @@ orderFilterBtns.forEach((btn) => {
 });
 
 productSearch?.addEventListener("input", renderProductsList);
-newProductBtn?.addEventListener("click", () => populateProductForm(null));
-editorResetBtn?.addEventListener("click", () => populateProductForm(null));
+newProductBtn?.addEventListener("click", () => {
+  populateProductForm(null);
+  if (restoreProductDraftIfAny()) {
+    showToast("Brouillon précédent restauré automatiquement.");
+  }
+});
+editorResetBtn?.addEventListener("click", () => {
+  clearProductDraft();
+  populateProductForm(null);
+});
 refreshOrdersBtn?.addEventListener("click", loadOrders);
 exportOrdersBtn?.addEventListener("click", exportOrdersToCsv);
+
+editorCopyPromoBtn?.addEventListener("click", async () => {
+  const product = state.products[state.selectedProductId];
+  if (!product) return;
+  const sizes = (product.sizes || []).join(", ");
+  const colors = (product.colors || []).map((c) => c.name).filter(Boolean).join(", ");
+  const url = `${window.location.origin}/pages/produit.html?id=${encodeURIComponent(product.id)}`;
+  const lines = [
+    `🔥 ${product.name}`,
+    `💰 ${currency.format(product.price)}${product.compareAtPrice ? ` (au lieu de ${currency.format(product.compareAtPrice)})` : ""}`,
+    sizes ? `📏 Tailles : ${sizes}` : "",
+    colors ? `🎨 Couleurs : ${colors}` : "",
+    `🛒 Commander : ${url}`
+  ].filter(Boolean);
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    showToast("Légende WhatsApp / Insta copiée !");
+  } catch {
+    showToast("Copie impossible sur ce navigateur.", "error");
+  }
+});
+
+announcementPresets?.querySelectorAll("[data-banner]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    announcementInput.value = btn.dataset.banner || "";
+    announcementPreview.textContent = announcementInput.value;
+    showToast("Modèle appliqué ! Cliquez « Publier » (ou Ctrl+S).");
+  });
+});
+
+productForm?.addEventListener("input", () => {
+  if (!state.selectedProductId) saveProductDraft();
+});
 
 addColorBtn?.addEventListener("click", () => {
   if (state.draftColors.length >= 6) {
@@ -642,38 +939,48 @@ announcementInput?.addEventListener("input", () => {
   announcementPreview.textContent = announcementInput.value;
 });
 
+categorySelect?.addEventListener("change", () => {
+  // Auto-fill defaults only when creating a brand new product
+  if (state.selectedProductId) return;
+  const preset = CATEGORY_PRESETS[categorySelect.value];
+  if (!preset) return;
+  document.querySelector("#prod-price").value = String(preset.price);
+  document.querySelector("#prod-badge").value = preset.badge;
+  document.querySelector("#prod-detail").value = preset.detail;
+  const sizeSet = new Set(preset.sizes);
+  document.querySelectorAll("#prod-sizes-group input").forEach((cb) => {
+    cb.checked = sizeSet.has(cb.value);
+  });
+  showToast(`Valeurs par défaut « ${CATEGORY_LABELS[categorySelect.value]} » pré-remplies.`);
+});
+
 photoInput?.addEventListener("change", async () => {
-  const file = photoInput.files?.[0];
-  if (!file) return;
-  if (file.size > 3 * 1024 * 1024) {
-    showToast("Image trop lourde (3 Mo maximum).", "error");
-    photoInput.value = "";
-    return;
-  }
+  await uploadPhotoFiles(photoInput.files);
+  photoInput.value = "";
+});
 
-  uploadStatusHint.textContent = "Envoi de la photo en cours…";
-  try {
-    const dataUrl = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ""));
-      reader.onerror = () => reject(new Error("Lecture de l'image impossible."));
-      reader.readAsDataURL(file);
-    });
+dropZone?.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropZone.classList.add("is-dragover");
+});
+dropZone?.addEventListener("dragleave", () => {
+  dropZone.classList.remove("is-dragover");
+});
+dropZone?.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  dropZone.classList.remove("is-dragover");
+  await uploadPhotoFiles(e.dataTransfer?.files);
+});
 
-    const slugHint = document.querySelector("#prod-id").value || document.querySelector("#prod-name").value || "article";
-    const result = await apiFetch("/api/admin-upload", {
-      method: "POST",
-      body: JSON.stringify({ productSlug: slugHint, dataUrl })
-    });
-    state.draftImages.push(result.imagePath);
-    renderPhotoGallery();
-    uploadStatusHint.textContent = "Photo ajoutée ! Cliquez sur « Publier cet article » pour sauvegarder.";
-    showToast("Photo téléversée avec succès.");
-  } catch (err) {
-    uploadStatusHint.textContent = "Échec de l'envoi de la photo.";
-    showToast(err.message, "error");
-  } finally {
-    photoInput.value = "";
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    if (appShell?.hidden) return;
+    const activePanel = document.querySelector(".admin-panel:not([hidden])");
+    const form = activePanel?.querySelector("form");
+    if (form) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
   }
 });
 
@@ -685,11 +992,41 @@ productForm?.addEventListener("submit", async (event) => {
   if (document.querySelector("#prod-aud-femme").checked) audiences.push("femme");
 
   const comparePriceRaw = Number(document.querySelector("#prod-compare-price").value);
+  const priceValue = Number(document.querySelector("#prod-price").value);
+  const nameValue = document.querySelector("#prod-name").value.trim();
+
+  if (nameValue.length < 2) {
+    showToast("Indiquez un nom d'article (2 caractères minimum).", "error");
+    document.querySelector("#prod-name").focus();
+    return;
+  }
+  if (!Number.isFinite(priceValue) || priceValue < 100) {
+    showToast("Le prix de vente doit être d'au moins 100 F CFA.", "error");
+    document.querySelector("#prod-price").focus();
+    return;
+  }
+  if (comparePriceRaw > 0 && comparePriceRaw <= priceValue) {
+    showToast("Le prix barré doit être strictement supérieur au prix de vente.", "error");
+    document.querySelector("#prod-compare-price").focus();
+    return;
+  }
+  if (state.draftImages.length === 0) {
+    showToast("Ajoutez au moins une photo avant de publier.", "error");
+    return;
+  }
+  if (sizes.length === 0) {
+    showToast("Cochez au moins une taille disponible.", "error");
+    return;
+  }
+  if (audiences.length === 0) {
+    showToast("Sélectionnez au moins une collection (Homme ou Femme).", "error");
+    return;
+  }
 
   const product = {
     id: document.querySelector("#prod-id").value || undefined,
-    name: document.querySelector("#prod-name").value.trim(),
-    price: Number(document.querySelector("#prod-price").value),
+    name: nameValue,
+    price: priceValue,
     compareAtPrice: comparePriceRaw > 0 ? comparePriceRaw : null,
     category: document.querySelector("#prod-category").value,
     badge: document.querySelector("#prod-badge").value.trim(),
@@ -713,6 +1050,7 @@ productForm?.addEventListener("submit", async (event) => {
       body: JSON.stringify({ action: "save-product", product })
     });
     state.products = res.products;
+    clearProductDraft();
     populateProductForm(res.product);
     showToast(
       res.storageMode === "github"
@@ -729,6 +1067,7 @@ productForm?.addEventListener("submit", async (event) => {
 editorDeleteBtn?.addEventListener("click", async () => {
   const id = state.selectedProductId;
   if (!id) return;
+  const deletedSnapshot = state.products[id] ? structuredClone(state.products[id]) : null;
   if (!window.confirm("Voulez-vous vraiment supprimer cet article du site ?")) return;
 
   try {
@@ -737,10 +1076,35 @@ editorDeleteBtn?.addEventListener("click", async () => {
       body: JSON.stringify({ action: "delete-product", productId: id })
     });
     state.products = res.products;
+    if (deletedSnapshot) {
+      state.lastDeletedProduct = deletedSnapshot;
+      if (restoreProductBtn) restoreProductBtn.hidden = false;
+    }
     populateProductForm(null);
-    showToast("Article supprimé du catalogue.");
+    showToast("Article supprimé. Cliquez sur « Restaurer le dernier supprimé » pour annuler.");
   } catch (err) {
     showToast(err.message, "error");
+  }
+});
+
+restoreProductBtn?.addEventListener("click", async () => {
+  const snapshot = state.lastDeletedProduct;
+  if (!snapshot) return;
+  restoreProductBtn.disabled = true;
+  try {
+    const res = await apiFetch("/api/admin-store", {
+      method: "PUT",
+      body: JSON.stringify({ action: "save-product", product: snapshot })
+    });
+    state.products = res.products;
+    state.lastDeletedProduct = null;
+    restoreProductBtn.hidden = true;
+    populateProductForm(res.product);
+    showToast(`« ${snapshot.name} » restauré dans le catalogue !`);
+  } catch (err) {
+    showToast(err.message, "error");
+  } finally {
+    restoreProductBtn.disabled = false;
   }
 });
 

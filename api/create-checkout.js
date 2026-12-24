@@ -191,6 +191,11 @@ export default async function handler(req, res) {
     ) {
       return res.status(400).json({ error: "Un article ou une variante du panier est invalide." });
     }
+    if (product.inStock === false) {
+      return res.status(409).json({
+        error: `L'article « ${product.name} » est actuellement épuisé. Retirez-le du panier pour continuer.`
+      });
+    }
 
     const key = `${productId}::${size}::${color}`;
     const prev = mergedLines.get(key);
