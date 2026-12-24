@@ -74,6 +74,15 @@ async function syncStorefrontFromConfig() {
       }
     }
 
+    // Legal & Privacy link in footer on all pages (PLCC / ARTCI compliance)
+    if (footerLinks && !footerLinks.querySelector('a[href*="confidentialite.html"]')) {
+      const isInPagesDir = window.location.pathname.includes("/pages/");
+      const legalLink = document.createElement("a");
+      legalLink.href = isInPagesDir ? "confidentialite.html" : "pages/confidentialite.html";
+      legalLink.textContent = "Confidentialité & CGV";
+      footerLinks.append(legalLink);
+    }
+
     // Social links in footer
     const footerLinks = document.querySelector(".footer-links");
     if (footerLinks && cfg?.socials) {
