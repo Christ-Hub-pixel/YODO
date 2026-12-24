@@ -8,10 +8,30 @@ export const CATEGORY_META = {
     "id": "longsleeve",
     "label": "Manches Longues",
     "kicker": "Jersey lourd · 15 000 F CFA"
+  },
+  "bonnet": {
+    "id": "bonnet",
+    "label": "Bonnets",
+    "kicker": "Bientôt disponible"
+  },
+  "ensemble": {
+    "id": "ensemble",
+    "label": "Ensembles",
+    "kicker": "Bientôt disponible"
+  },
+  "claquette": {
+    "id": "claquette",
+    "label": "Claquettes",
+    "kicker": "Bientôt disponible"
+  },
+  "casquette": {
+    "id": "casquette",
+    "label": "Casquettes",
+    "kicker": "Bientôt disponible"
   }
 };
 
-export const CATEGORY_ORDER = ["tshirt","longsleeve"];
+export const CATEGORY_ORDER = ["tshirt","longsleeve","bonnet","ensemble","claquette","casquette"];
 
 export const PRODUCTS = {
   "tee-yodoland-abidjan": {

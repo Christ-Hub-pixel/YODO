@@ -167,12 +167,20 @@ function updateTabCounts() {
     all: base.length,
     tshirt: base.filter((p) => p.category === "tshirt").length,
     longsleeve: base.filter((p) => p.category === "longsleeve").length,
+    bonnet: base.filter((p) => p.category === "bonnet").length,
+    ensemble: base.filter((p) => p.category === "ensemble").length,
+    claquette: base.filter((p) => p.category === "claquette").length,
+    casquette: base.filter((p) => p.category === "casquette").length,
     promo: base.filter((p) => Boolean(p.oldPrice)).length
   };
   const labels = {
     all: "TOUT VOIR",
     tshirt: "T-SHIRTS",
     longsleeve: "MANCHES LONGUES",
+    bonnet: "BONNETS",
+    ensemble: "ENSEMBLES",
+    claquette: "CLAQUETTES",
+    casquette: "CASQUETTES",
     promo: "PROMO"
   };
   categoryTabs.querySelectorAll("[data-category]").forEach((tab) => {

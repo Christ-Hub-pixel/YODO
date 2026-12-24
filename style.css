@@ -2207,6 +2207,42 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   line-height: 1.65;
 }
 
+.coming-soon-drops {
+  margin: 3.5rem 0 2rem;
+}
+.coming-soon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.coming-soon-card {
+  padding: 2rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: radial-gradient(circle at 85% 15%, rgba(229, 31, 53, 0.14), transparent 60%), #080808;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+.coming-soon-card h3 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.coming-soon-card h3 span { color: #ff5a6c; }
+.coming-soon-card p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* Swipeable Gallery Arrows & Dots on Product Detail */
 .product-detail-visual {
   touch-action: pan-y;

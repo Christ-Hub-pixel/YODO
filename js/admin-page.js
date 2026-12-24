@@ -282,13 +282,21 @@ function populateProductForm(product) {
   renderProductsList();
 }
 
+const CATEGORY_LABELS = {
+  tshirt: "T-shirt",
+  longsleeve: "Manches Longues",
+  bonnet: "Bonnet",
+  ensemble: "Ensemble",
+  claquette: "Claquette",
+  casquette: "Casquette"
+};
+
 function renderProductsList() {
   const all = Object.values(state.products);
   const query = String(productSearch?.value || "").trim().toLowerCase();
 
   const filtered = all.filter((p) => {
-    if (state.productFilter === "tshirt" && p.category !== "tshirt") return false;
-    if (state.productFilter === "longsleeve" && p.category !== "longsleeve") return false;
+    if (CATEGORY_LABELS[state.productFilter] && p.category !== state.productFilter) return false;
     if (state.productFilter === "instock" && p.inStock === false) return false;
     if (state.productFilter === "outofstock" && p.inStock !== false) return false;
     if (query && !`${p.name} ${p.detail} ${p.category} ${p.id}`.toLowerCase().includes(query)) return false;
@@ -329,7 +337,7 @@ function renderProductsList() {
       const h4 = document.createElement("h4");
       h4.textContent = product.name;
       const p = document.createElement("p");
-      p.textContent = `${product.category === "longsleeve" ? "Manches Longues" : "T-shirt"} · ${(product.sizes || []).join(", ")}`;
+      p.textContent = `${CATEGORY_LABELS[product.category] || "Article"} · ${(product.sizes || []).join(", ")}`;
       info.append(h4, p);
 
       const meta = document.createElement("div");

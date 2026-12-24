@@ -3,9 +3,17 @@ import { readJsonBody, sanitizePlainText } from "./_saspay.js";
 import { CATEGORY_META, CATEGORY_ORDER, PRODUCTS as STATIC_PRODUCTS } from "../js/products.js";
 
 const MAX_STORE_BODY = 256 * 1024;
-const ALLOWED_CATEGORIES = new Set(["tshirt", "longsleeve"]);
+const ALLOWED_CATEGORIES = new Set(["tshirt", "longsleeve", "bonnet", "ensemble", "claquette", "casquette"]);
+const CATEGORY_DEFAULT_BADGES = {
+  tshirt: "EXCLUSIF YODO",
+  longsleeve: "MANCHES LONGUES",
+  bonnet: "BONNET YODO",
+  ensemble: "ENSEMBLE YODO",
+  claquette: "CLAQUETTE YODO",
+  casquette: "CASQUETTE YODO"
+};
 const ALLOWED_AUDIENCES = new Set(["homme", "femme"]);
-const ALLOWED_SIZES = new Set(["XS", "S", "M", "L", "XL", "XXL", "Unique"]);
+const ALLOWED_SIZES = new Set(["XS", "S", "M", "L", "XL", "XXL", "Unique", "38", "39", "40", "41", "42", "43", "44", "45"]);
 const SAFE_SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SAFE_IMAGE_PATH_REGEX = /^products\/[a-zA-Z0-9_./-]+\.(jpg|jpeg|png|webp|svg)$/i;
 const SAFE_PROMO_REGEX = /^[A-Z0-9_-]{3,20}$/;
@@ -63,7 +71,7 @@ function validateAndNormalizeProduct(raw) {
 
   const category = ALLOWED_CATEGORIES.has(raw?.category) ? raw.category : "tshirt";
   const detail = sanitizePlainText(raw?.detail, 200) || "Coton épais 280g · Édition YODO";
-  const badge = sanitizePlainText(raw?.badge, 40) || (category === "longsleeve" ? "MANCHES LONGUES" : "EXCLUSIF YODO");
+  const badge = sanitizePlainText(raw?.badge, 40) || CATEGORY_DEFAULT_BADGES[category] || "EXCLUSIF YODO";
 
   const rawImages = Array.isArray(raw?.images) ? raw.images : [raw?.image].filter(Boolean);
   const images = rawImages
