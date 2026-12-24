@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: yodo-payout-server
+    runtime: docker
+    dockerfilePath: ./payout-server/Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: SASPAY_SECRET_KEY
+        sync: false
+      - key: SASPAY_WEBHOOK_SECRET
+        sync: false
+      - key: AUTO_PAYOUT_ENABLED
+        value: "true"
+      - key: AUTO_PAYOUT_PHONE
+        value: "+2250708924626"
+      - key: AUTO_PAYOUT_NETWORK
+        value: "wave_ci"
+      - key: AUTO_PAYOUT_COUNTRY
+        value: "CI"
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_REPO
+        value: "Christ-Hub-pixel/YODO"
+      - key: GITHUB_BRANCH
+        value: "main"
+      - key: ADMIN_PASSWORD
+        sync: false
