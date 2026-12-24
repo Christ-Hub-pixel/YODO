@@ -45,7 +45,9 @@ const crossSellGrid = document.querySelector("#cart-cross-sell-grid");
 
 const PENDING_PAYMENT_KEY = "yodo.pendingPayment.v1";
 let FREE_SHIPPING_THRESHOLD = 25000;
-let PAYMENT_FEE_PERCENT = 1;
+let PAYMENT_FEE_PERCENT = 3.4;
+let PAYMENT_FEE_FIXED = 100;
+let DJAMO_FEE_PERCENT = 3.0;
 
 let DELIVERY_ZONES = {
   abidjan: { label: "Livraison (Abidjan 24h)", fee: 1500, freeAbove: FREE_SHIPPING_THRESHOLD },
@@ -63,6 +65,7 @@ const OPERATOR_LABELS = {
   orange_money: "Orange Money",
   mtn_momo: "MTN MoMo",
   moov_money: "Moov Money",
+  djamo: "Djamo",
   card: "Carte bancaire"
 };
 
@@ -85,7 +88,13 @@ async function loadLiveStoreConfig() {
       FREE_SHIPPING_THRESHOLD = Number(cfg.freeShippingThreshold);
     }
     if (Number.isFinite(Number(cfg?.paymentFeePercent))) {
-      PAYMENT_FEE_PERCENT = Math.max(0, Math.min(10, Number(cfg.paymentFeePercent)));
+      PAYMENT_FEE_PERCENT = Math.max(0, Math.min(15, Number(cfg.paymentFeePercent)));
+    }
+    if (Number.isFinite(Number(cfg?.paymentFeeFixed))) {
+      PAYMENT_FEE_FIXED = Math.max(0, Math.min(5000, Math.round(Number(cfg.paymentFeeFixed))));
+    }
+    if (Number.isFinite(Number(cfg?.djamoFeePercent))) {
+      DJAMO_FEE_PERCENT = Math.max(0, Math.min(15, Number(cfg.djamoFeePercent)));
     }
     if (cfg?.deliveryZones) {
       const z = cfg.deliveryZones;
@@ -129,6 +138,7 @@ async function loadLiveStoreConfig() {
 
 let activePromoCode = "";
 let activeDeliveryZone = "abidjan";
+let activeOperator = "wave";
 let currentCustomer = null;
 let currentIdempotencyKey = generateClientIdempotencyKey();
 
@@ -207,14 +217,15 @@ function computeTotals() {
       ? 0
       : zone.fee;
   const baseTotal = discountedSubtotal + deliveryFee;
-  const feeRate = PAYMENT_FEE_PERCENT / 100;
+  const activeFeePercent = activeOperator === "djamo" ? DJAMO_FEE_PERCENT : PAYMENT_FEE_PERCENT;
+  const feeRate = activeFeePercent / 100;
   const paymentFee =
-    lines.length > 0 && feeRate > 0 && feeRate < 1
-      ? Math.ceil(baseTotal / (1 - feeRate) - baseTotal)
+    lines.length > 0 && ((feeRate > 0 && feeRate < 1) || PAYMENT_FEE_FIXED > 0)
+      ? Math.ceil((baseTotal + PAYMENT_FEE_FIXED) / (1 - feeRate)) - baseTotal
       : 0;
   const grandTotal = baseTotal + paymentFee;
 
-  return { lines, count, subtotal, promo, discount, discountedSubtotal, zone, deliveryFee, paymentFee, grandTotal };
+  return { lines, count, subtotal, promo, discount, discountedSubtotal, zone, deliveryFee, paymentFee, activeFeePercent, grandTotal };
 }
 
 function createCartLine(line) {
@@ -413,7 +424,13 @@ function render() {
   }
   if (feeRowEl) {
     feeRowEl.hidden = totals.paymentFee <= 0;
-    if (feeLabelEl) feeLabelEl.textContent = `Frais Mobile Money (${PAYMENT_FEE_PERCENT} %)`;
+    const pctText = String(totals.activeFeePercent).replace(".", ",");
+    if (feeLabelEl) {
+      feeLabelEl.textContent =
+        PAYMENT_FEE_FIXED > 0
+          ? `Frais paiement (${pctText} % + ${PAYMENT_FEE_FIXED} F)`
+          : `Frais paiement (${pctText} %)`;
+    }
     if (feeEl) feeEl.textContent = currency.format(totals.paymentFee);
   }
 
@@ -472,6 +489,9 @@ checkoutForm?.addEventListener("change", (event) => {
   currentIdempotencyKey = generateClientIdempotencyKey();
   if (event.target?.name === "deliveryZone") {
     activeDeliveryZone = event.target.value;
+    render();
+  } else if (event.target?.name === "operator") {
+    activeOperator = event.target.value;
     render();
   }
 });

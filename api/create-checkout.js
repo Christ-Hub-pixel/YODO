@@ -22,7 +22,7 @@ import {
   verifySameOriginRequest
 } from "./_saspay.js";
 
-const ALLOWED_OPERATORS = new Set(["wave", "orange_money", "mtn_momo", "moov_money", "card"]);
+const ALLOWED_OPERATORS = new Set(["wave", "orange_money", "mtn_momo", "moov_money", "djamo", "card"]);
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 const IDEMPOTENCY_KEY_REGEX = /^[a-zA-Z0-9_-]{12,64}$/;
 const SESSION_ID_REGEX = /^[a-zA-Z0-9_-]{6,128}$/;
@@ -87,16 +87,30 @@ function loadDynamicStoreRules() {
     }
 
     const paymentFeePercent = Number.isFinite(Number(raw?.paymentFeePercent))
-      ? Math.max(0, Math.min(10, Number(raw.paymentFeePercent)))
-      : 1;
+      ? Math.max(0, Math.min(15, Number(raw.paymentFeePercent)))
+      : 3.4;
+    const paymentFeeFixed = Number.isFinite(Number(raw?.paymentFeeFixed))
+      ? Math.max(0, Math.min(5000, Math.round(Number(raw.paymentFeeFixed))))
+      : 100;
+    const djamoFeePercent = Number.isFinite(Number(raw?.djamoFeePercent))
+      ? Math.max(0, Math.min(15, Number(raw.djamoFeePercent)))
+      : 3.0;
 
     return {
       deliveryZones,
       promoCodes: Object.keys(promoCodes).length > 0 ? promoCodes : DEFAULT_PROMO_CODES,
-      paymentFeePercent
+      paymentFeePercent,
+      paymentFeeFixed,
+      djamoFeePercent
     };
   } catch {
-    return { deliveryZones: DEFAULT_DELIVERY_ZONES, promoCodes: DEFAULT_PROMO_CODES, paymentFeePercent: 1 };
+    return {
+      deliveryZones: DEFAULT_DELIVERY_ZONES,
+      promoCodes: DEFAULT_PROMO_CODES,
+      paymentFeePercent: 3.4,
+      paymentFeeFixed: 100,
+      djamoFeePercent: 3.0
+    };
   }
 }
 
@@ -243,7 +257,7 @@ export default async function handler(req, res) {
   const normalizedPhone = normalizeIvoryCoastPhone(body.customerPhone);
   const operator = ALLOWED_OPERATORS.has(body.operator) ? body.operator : "wave";
 
-  const { deliveryZones, promoCodes, paymentFeePercent } = loadDynamicStoreRules();
+  const { deliveryZones, promoCodes, paymentFeePercent, paymentFeeFixed, djamoFeePercent } = loadDynamicStoreRules();
 
   const deliveryZoneKey = Object.prototype.hasOwnProperty.call(deliveryZones, body.deliveryZone)
     ? body.deliveryZone
@@ -275,8 +289,12 @@ export default async function handler(req, res) {
       ? 0
       : deliveryZone.fee;
   const baseTotal = discountedSubtotal + deliveryFee;
-  const feeRate = paymentFeePercent / 100;
-  const paymentFee = feeRate > 0 && feeRate < 1 ? Math.ceil(baseTotal / (1 - feeRate) - baseTotal) : 0;
+  const activeFeePercent = operator === "djamo" ? djamoFeePercent : paymentFeePercent;
+  const feeRate = activeFeePercent / 100;
+  const paymentFee =
+    (feeRate > 0 && feeRate < 1) || paymentFeeFixed > 0
+      ? Math.ceil((baseTotal + paymentFeeFixed) / (1 - feeRate)) - baseTotal
+      : 0;
   const totalAmount = baseTotal + paymentFee;
 
   if (!Number.isSafeInteger(totalAmount) || totalAmount < MIN_ORDER_XOF || totalAmount > MAX_ORDER_XOF) {
