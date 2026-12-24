@@ -86,12 +86,17 @@ function loadDynamicStoreRules() {
       }
     }
 
+    const paymentFeePercent = Number.isFinite(Number(raw?.paymentFeePercent))
+      ? Math.max(0, Math.min(10, Number(raw.paymentFeePercent)))
+      : 1;
+
     return {
       deliveryZones,
-      promoCodes: Object.keys(promoCodes).length > 0 ? promoCodes : DEFAULT_PROMO_CODES
+      promoCodes: Object.keys(promoCodes).length > 0 ? promoCodes : DEFAULT_PROMO_CODES,
+      paymentFeePercent
     };
   } catch {
-    return { deliveryZones: DEFAULT_DELIVERY_ZONES, promoCodes: DEFAULT_PROMO_CODES };
+    return { deliveryZones: DEFAULT_DELIVERY_ZONES, promoCodes: DEFAULT_PROMO_CODES, paymentFeePercent: 1 };
   }
 }
 
@@ -238,7 +243,7 @@ export default async function handler(req, res) {
   const normalizedPhone = normalizeIvoryCoastPhone(body.customerPhone);
   const operator = ALLOWED_OPERATORS.has(body.operator) ? body.operator : "wave";
 
-  const { deliveryZones, promoCodes } = loadDynamicStoreRules();
+  const { deliveryZones, promoCodes, paymentFeePercent } = loadDynamicStoreRules();
 
   const deliveryZoneKey = Object.prototype.hasOwnProperty.call(deliveryZones, body.deliveryZone)
     ? body.deliveryZone
@@ -269,7 +274,10 @@ export default async function handler(req, res) {
     deliveryZone.freeAbove !== null && discountedSubtotal >= deliveryZone.freeAbove
       ? 0
       : deliveryZone.fee;
-  const totalAmount = discountedSubtotal + deliveryFee;
+  const baseTotal = discountedSubtotal + deliveryFee;
+  const feeRate = paymentFeePercent / 100;
+  const paymentFee = feeRate > 0 && feeRate < 1 ? Math.ceil(baseTotal / (1 - feeRate) - baseTotal) : 0;
+  const totalAmount = baseTotal + paymentFee;
 
   if (!Number.isSafeInteger(totalAmount) || totalAmount < MIN_ORDER_XOF || totalAmount > MAX_ORDER_XOF) {
     return res.status(400).json({ error: "Montant de commande hors limites autorisées." });
@@ -325,6 +333,8 @@ export default async function handler(req, res) {
       delivery_zone: deliveryZone.label,
       delivery_address: deliveryAddress || "Retrait boutique",
       delivery_fee: deliveryFee,
+      payment_fee: paymentFee,
+      net_target_amount: baseTotal,
       promo_code: promo ? normalizedPromo : "",
       discount_amount: discountAmount,
       item_count: totalQuantity,
@@ -380,6 +390,7 @@ export default async function handler(req, res) {
       subtotal: subtotalAmount,
       discount: discountAmount,
       deliveryFee,
+      paymentFee,
       amount: totalAmount,
       currency: "XOF",
       env: config.env

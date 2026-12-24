@@ -3,6 +3,7 @@
   "whatsappPrimary": "2250708924626",
   "whatsappSecondary": "2250504802922",
   "freeShippingThreshold": 1450,
+  "paymentFeePercent": 1,
   "deliveryZones": {
     "abidjan": {
       "label": "Livraison Abidjan (24h)",
