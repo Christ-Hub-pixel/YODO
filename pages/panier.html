@@ -173,13 +173,15 @@
 
             <fieldset class="checkout-section payment-methods">
               <legend>
-                <span>2. Paiement Mobile Money</span>
+                <span>2. Moyen de paiement</span>
                 <span class="payment-powered">Propulsé par SasPay</span>
               </legend>
-              <div class="payment-operator-grid" role="radiogroup" aria-label="Choisir un opérateur Mobile Money">
+              <div class="payment-operator-grid" role="radiogroup" aria-label="Choisir un moyen de paiement">
                 <label class="payment-operator-card">
                   <input type="radio" name="operator" value="wave" checked>
-                  <span class="operator-badge operator-badge-wave" aria-hidden="true">W</span>
+                  <span class="operator-logo-box">
+                    <img src="../assets/images/payments/wave.png" alt="Wave">
+                  </span>
                   <span class="operator-meta">
                     <span class="operator-name">Wave</span>
                     <small>Instantané</small>
@@ -188,7 +190,9 @@
                 </label>
                 <label class="payment-operator-card">
                   <input type="radio" name="operator" value="orange_money">
-                  <span class="operator-badge operator-badge-orange" aria-hidden="true">OM</span>
+                  <span class="operator-logo-box">
+                    <img src="../assets/images/payments/orange-money.svg" alt="Orange Money">
+                  </span>
                   <span class="operator-meta">
                     <span class="operator-name">Orange Money</span>
                     <small>#144# / Max it</small>
@@ -197,7 +201,9 @@
                 </label>
                 <label class="payment-operator-card">
                   <input type="radio" name="operator" value="mtn_momo">
-                  <span class="operator-badge operator-badge-mtn" aria-hidden="true">MTN</span>
+                  <span class="operator-logo-box operator-logo-mtn">
+                    <img src="../assets/images/payments/mtn-momo.svg" alt="MTN MoMo">
+                  </span>
                   <span class="operator-meta">
                     <span class="operator-name">MTN MoMo</span>
                     <small>*133# / MoMo</small>
@@ -206,10 +212,24 @@
                 </label>
                 <label class="payment-operator-card">
                   <input type="radio" name="operator" value="moov_money">
-                  <span class="operator-badge operator-badge-moov" aria-hidden="true">MV</span>
+                  <span class="operator-logo-box">
+                    <img src="../assets/images/payments/moov-money.png" alt="Moov Money">
+                  </span>
                   <span class="operator-meta">
                     <span class="operator-name">Moov Money</span>
                     <small>*155# / Flooz</small>
+                  </span>
+                  <span class="operator-check" aria-hidden="true">✓</span>
+                </label>
+                <label class="payment-operator-card payment-operator-card-wide">
+                  <input type="radio" name="operator" value="card">
+                  <span class="operator-cards-logos">
+                    <img src="../assets/images/payments/visa.svg" alt="Visa">
+                    <img src="../assets/images/payments/mastercard.svg" alt="Mastercard">
+                  </span>
+                  <span class="operator-meta">
+                    <span class="operator-name">Carte bancaire</span>
+                    <small>Visa &amp; Mastercard</small>
                   </span>
                   <span class="operator-check" aria-hidden="true">✓</span>
                 </label>

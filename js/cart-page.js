@@ -62,7 +62,8 @@ const OPERATOR_LABELS = {
   wave: "Wave",
   orange_money: "Orange Money",
   mtn_momo: "MTN MoMo",
-  moov_money: "Moov Money"
+  moov_money: "Moov Money",
+  card: "Carte bancaire"
 };
 
 const currency = new Intl.NumberFormat("fr-CI", {

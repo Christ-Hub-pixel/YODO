@@ -22,7 +22,7 @@ import {
   verifySameOriginRequest
 } from "./_saspay.js";
 
-const ALLOWED_OPERATORS = new Set(["wave", "orange_money", "mtn_momo", "moov_money"]);
+const ALLOWED_OPERATORS = new Set(["wave", "orange_money", "mtn_momo", "moov_money", "card"]);
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 const IDEMPOTENCY_KEY_REGEX = /^[a-zA-Z0-9_-]{12,64}$/;
 const SESSION_ID_REGEX = /^[a-zA-Z0-9_-]{6,128}$/;

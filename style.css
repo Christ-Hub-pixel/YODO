@@ -2796,21 +2796,48 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.operator-badge {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
+.operator-logo-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
   height: 28px;
+  padding: 3px 5px;
   border-radius: 6px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  background: #ffffff;
+  border: 1px solid rgba(8, 8, 8, 0.08);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.operator-logo-box img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.operator-logo-mtn {
+  background: #ffcc00;
+  border-color: #ffcc00;
+}
+.payment-operator-card-wide {
+  grid-column: 1 / -1;
+}
+.operator-cards-logos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(8, 8, 8, 0.08);
   flex-shrink: 0;
 }
-.operator-badge-wave { background: #1dc4ff; color: #042433; }
-.operator-badge-orange { background: #ff7900; color: #ffffff; }
-.operator-badge-mtn { background: #ffcc00; color: #080808; }
-.operator-badge-moov { background: #0066b3; color: #ffffff; }
+.operator-cards-logos img {
+  height: 16px;
+  width: auto;
+  object-fit: contain;
+}
 .operator-meta {
   display: grid;
   min-width: 0;
