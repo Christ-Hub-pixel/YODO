@@ -344,7 +344,7 @@ export const PRODUCTS = {
     "id": "t-shirt-yodo",
     "name": "T-shirt YODO",
     "detail": "Coton épais 280g · Édition YODO",
-    "price": 9900,
+    "price": 8000,
     "compareAtPrice": 10000,
     "badge": "EXCLUSIF YODO RSC BALL",
     "symbol": "tee-art",
