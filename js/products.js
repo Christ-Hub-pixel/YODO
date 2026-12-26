@@ -310,7 +310,7 @@ export const PRODUCTS = {
     "id": "t-shirt-yodo-dreams",
     "name": "T-shirt YODO DREAMS",
     "detail": "Coton épais 280g · Édition YODO",
-    "price": 9900,
+    "price": 7500,
     "compareAtPrice": 10000,
     "badge": "EXCLUSIF YODO",
     "symbol": "tee-art",
