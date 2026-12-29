@@ -166,6 +166,32 @@ async function syncStorefrontFromConfig() {
       }
     }
 
+    // Home scrolling ticker visibility & dynamic items
+    const tickerEl = document.querySelector(".ticker");
+    if (tickerEl && cfg?.ticker) {
+      if (cfg.ticker.enabled === false) {
+        tickerEl.hidden = true;
+      } else {
+        tickerEl.hidden = false;
+        const items = Array.isArray(cfg.ticker.items) ? cfg.ticker.items.filter(Boolean) : [];
+        if (items.length > 0) {
+          const repeated = [...items, ...items];
+          tickerEl.querySelectorAll(".ticker-group").forEach((group) => {
+            const nodes = [];
+            repeated.forEach((text) => {
+              const span = document.createElement("span");
+              span.textContent = text;
+              const mark = document.createElement("span");
+              mark.className = "ticker-mark";
+              mark.textContent = "✳";
+              nodes.push(span, mark);
+            });
+            group.replaceChildren(...nodes);
+          });
+        }
+      }
+    }
+
     // Social links in footer (after footerLinks is normalized)
     const footerLinks = document.querySelector(".footer-links");
     if (footerLinks && cfg?.socials) {

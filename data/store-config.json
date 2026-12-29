@@ -40,6 +40,14 @@
     "kicker": "PIÈCE PHARE",
     "ctaLabel": "VOIR LA PIÈCE"
   },
+  "ticker": {
+    "enabled": true,
+    "items": [
+      "Nos créations. Votre style.",
+      "T-shirts 10 000 F CFA",
+      "Manches Longues 15 000 F CFA"
+    ]
+  },
   "hero": {
     "seasonNote": "YODO Clothing Brand · Homme & Femme",
     "titleLine1": "Nos créations.",

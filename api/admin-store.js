@@ -234,6 +234,19 @@ function validateAndNormalizeStoreConfig(raw) {
     ctaLabel: sanitizePlainText(spotlightRaw.ctaLabel, 35) || "VOIR LA PIÈCE"
   };
 
+  const tickerRaw = raw?.ticker || {};
+  const tickerItems = (Array.isArray(tickerRaw.items) ? tickerRaw.items : [])
+    .map((item) => sanitizePlainText(item, 60))
+    .filter(Boolean)
+    .slice(0, 6);
+  const ticker = {
+    enabled: tickerRaw.enabled !== false,
+    items:
+      tickerItems.length > 0
+        ? tickerItems
+        : ["Nos créations. Votre style.", "T-shirts 10 000 F CFA", "Manches Longues 15 000 F CFA"]
+  };
+
   const clampRate = (val, fallback) => {
     const n = Number(val);
     return Number.isFinite(n) && n >= 0 && n <= 15 ? Math.round(n * 100) / 100 : fallback;
@@ -255,6 +268,7 @@ function validateAndNormalizeStoreConfig(raw) {
     promoCodes: promoCodes.slice(0, 20),
     promoBanner,
     spotlight,
+    ticker,
     hero,
     socials,
     maintenance

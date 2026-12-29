@@ -61,6 +61,7 @@ const newPromoCodeInput = document.querySelector("#new-promo-code");
 const newPromoPercentInput = document.querySelector("#new-promo-percent");
 const addPromoBtn = document.querySelector("#add-promo-btn");
 const stopCountdownNowBtn = document.querySelector("#stop-countdown-now-btn");
+const toggleTickerNowBtn = document.querySelector("#toggle-ticker-now-btn");
 const settingsForm = document.querySelector("#admin-settings-form");
 const announcementInput = document.querySelector("#cfg-announcement");
 const announcementPreview = document.querySelector("#cfg-announcement-preview");
@@ -615,6 +616,20 @@ function renderPromosAndSettings() {
   if (stopCountdownNowBtn) {
     const isRunning = pb.enabled !== false && pb.countdownEnabled !== false;
     stopCountdownNowBtn.textContent = isRunning ? "Stopper le compteur maintenant" : "Relancer le compteur";
+  }
+
+  const tk = cfg.ticker || {};
+  const tkEnabledEl = document.querySelector("#cfg-ticker-enabled");
+  const tkItemsEl = document.querySelector("#cfg-ticker-items");
+  if (tkEnabledEl) tkEnabledEl.checked = tk.enabled !== false;
+  if (tkItemsEl) {
+    const items = Array.isArray(tk.items) && tk.items.length
+      ? tk.items
+      : ["Nos créations. Votre style.", "T-shirts 10 000 F CFA", "Manches Longues 15 000 F CFA"];
+    tkItemsEl.value = items.join(" | ");
+  }
+  if (toggleTickerNowBtn) {
+    toggleTickerNowBtn.textContent = tk.enabled !== false ? "Masquer le bandeau défilant" : "Afficher le bandeau défilant";
   }
 
   const sp = cfg.spotlight || {};
@@ -1235,6 +1250,14 @@ async function saveStoreConfig() {
       productId: document.querySelector("#cfg-spotlight-product")?.value || "",
       kicker: document.querySelector("#cfg-spotlight-kicker")?.value.trim() || "PIÈCE PHARE",
       ctaLabel: document.querySelector("#cfg-spotlight-cta")?.value.trim() || "VOIR LA PIÈCE"
+    },
+    ticker: {
+      enabled: document.querySelector("#cfg-ticker-enabled")?.checked !== false,
+      items: String(document.querySelector("#cfg-ticker-items")?.value || "")
+        .split("|")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 6)
     }
   };
 
@@ -1288,6 +1311,22 @@ settingsForm?.addEventListener("submit", async (e) => {
     await saveStoreConfig();
   } catch (err) {
     showToast(err.message, "error");
+  }
+});
+
+toggleTickerNowBtn?.addEventListener("click", async () => {
+  const tkEnabledEl = document.querySelector("#cfg-ticker-enabled");
+  if (!tkEnabledEl) return;
+  const wasEnabled = tkEnabledEl.checked;
+  tkEnabledEl.checked = !wasEnabled;
+  toggleTickerNowBtn.disabled = true;
+  try {
+    await saveStoreConfig();
+    showToast(wasEnabled ? "Bandeau défilant masqué !" : "Bandeau défilant réaffiché !");
+  } catch (err) {
+    showToast(err.message, "error");
+  } finally {
+    toggleTickerNowBtn.disabled = false;
   }
 });
 
