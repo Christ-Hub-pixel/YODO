@@ -53,7 +53,7 @@
     "facebook": ""
   },
   "maintenance": {
-    "enabled": false,
+    "enabled": true,
     "message": "Nouveau drop YODO en préparation. La boutique rouvre très bientôt !"
   }
 }
