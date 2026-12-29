@@ -34,6 +34,12 @@
     "subtitle": "T-SHIRTS 10 000 F · MANCHES LONGUES 15 000 F",
     "endsAt": ""
   },
+  "spotlight": {
+    "enabled": true,
+    "productId": "tee-asap-flag-bw",
+    "kicker": "PIÈCE PHARE",
+    "ctaLabel": "VOIR LA PIÈCE"
+  },
   "hero": {
     "seasonNote": "YODO Clothing Brand · Homme & Femme",
     "titleLine1": "Nos créations.",

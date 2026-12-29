@@ -617,6 +617,31 @@ function renderPromosAndSettings() {
     stopCountdownNowBtn.textContent = isRunning ? "Stopper le compteur maintenant" : "Relancer le compteur";
   }
 
+  const sp = cfg.spotlight || {};
+  const spEnabledEl = document.querySelector("#cfg-spotlight-enabled");
+  const spProductEl = document.querySelector("#cfg-spotlight-product");
+  const spKickerEl = document.querySelector("#cfg-spotlight-kicker");
+  const spCtaEl = document.querySelector("#cfg-spotlight-cta");
+  if (spEnabledEl) spEnabledEl.checked = sp.enabled !== false;
+  if (spKickerEl) spKickerEl.value = sp.kicker || "PIÈCE PHARE";
+  if (spCtaEl) spCtaEl.value = sp.ctaLabel || "VOIR LA PIÈCE";
+  if (spProductEl) {
+    const productList = Object.values(state.products || {});
+    spProductEl.replaceChildren(
+      ...productList.map((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} — ${currency.format(p.price)}${p.inStock === false ? " (Épuisé)" : ""}`;
+        return opt;
+      })
+    );
+    if (sp.productId && state.products?.[sp.productId]) {
+      spProductEl.value = sp.productId;
+    } else if (productList.length > 0) {
+      spProductEl.value = productList[0].id;
+    }
+  }
+
   const promos = Array.isArray(cfg.promoCodes) ? cfg.promoCodes : [];
   promoListEl.replaceChildren(
     ...promos.map((promo, index) => {
@@ -1204,6 +1229,12 @@ async function saveStoreConfig() {
         const ts = Date.parse(rawEnd);
         return Number.isFinite(ts) ? new Date(ts).toISOString() : "";
       })()
+    },
+    spotlight: {
+      enabled: document.querySelector("#cfg-spotlight-enabled")?.checked !== false,
+      productId: document.querySelector("#cfg-spotlight-product")?.value || "",
+      kicker: document.querySelector("#cfg-spotlight-kicker")?.value.trim() || "PIÈCE PHARE",
+      ctaLabel: document.querySelector("#cfg-spotlight-cta")?.value.trim() || "VOIR LA PIÈCE"
     }
   };
 

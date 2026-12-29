@@ -225,6 +225,15 @@ function validateAndNormalizeStoreConfig(raw) {
     endsAt
   };
 
+  const spotlightRaw = raw?.spotlight || {};
+  const rawSpotId = String(spotlightRaw.productId || "").trim();
+  const spotlight = {
+    enabled: spotlightRaw.enabled !== false,
+    productId: SAFE_SLUG_REGEX.test(rawSpotId) ? rawSpotId : "",
+    kicker: sanitizePlainText(spotlightRaw.kicker, 40) || "PIÈCE PHARE",
+    ctaLabel: sanitizePlainText(spotlightRaw.ctaLabel, 35) || "VOIR LA PIÈCE"
+  };
+
   const clampRate = (val, fallback) => {
     const n = Number(val);
     return Number.isFinite(n) && n >= 0 && n <= 15 ? Math.round(n * 100) / 100 : fallback;
@@ -245,6 +254,7 @@ function validateAndNormalizeStoreConfig(raw) {
     deliveryZones,
     promoCodes: promoCodes.slice(0, 20),
     promoBanner,
+    spotlight,
     hero,
     socials,
     maintenance

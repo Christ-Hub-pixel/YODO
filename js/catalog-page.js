@@ -28,13 +28,55 @@ const visualClasses = ["visual-stone", "visual-fog", "visual-slate", "visual-ash
  */
 let promoCountdownInterval = null;
 
+function syncSpotlightCard(cfg) {
+  const card = document.querySelector(".editorial-spotlight-card");
+  if (!card) return;
+
+  const sp = cfg?.spotlight || {};
+  if (sp.enabled === false) {
+    card.hidden = true;
+    return;
+  }
+
+  const product =
+    (sp.productId && PRODUCTS[sp.productId]) ||
+    Object.values(PRODUCTS).find((p) => p.inStock !== false) ||
+    Object.values(PRODUCTS)[0];
+
+  if (!product) {
+    card.hidden = true;
+    return;
+  }
+
+  card.hidden = false;
+  card.href = `produit.html?id=${encodeURIComponent(product.id)}`;
+
+  const img = card.querySelector(".spotlight-top img");
+  if (img) {
+    img.src = `../assets/images/${product.image}`;
+    img.alt = product.name;
+  }
+  const smallEl = card.querySelector(".spotlight-top small");
+  if (smallEl) smallEl.textContent = sp.kicker || "PIÈCE PHARE";
+
+  const titleEl = card.querySelector(".spotlight-top strong");
+  if (titleEl) titleEl.textContent = product.name;
+
+  const metaEl = card.querySelector(".spotlight-top span");
+  if (metaEl) {
+    metaEl.textContent = `${currency.format(product.price)} · ${product.inStock === false ? "Épuisé" : "En stock"}`;
+  }
+
+  const ctaEl = card.querySelector(".spotlight-cta");
+  if (ctaEl) ctaEl.textContent = sp.ctaLabel || "VOIR LA PIÈCE";
+}
+
 async function initPromoCountdown() {
   const bannerEl = document.querySelector(".bms-promo-banner");
   const countdownEl = document.querySelector(".bms-countdown");
   const hoursEl = document.querySelector("#countdown-hours");
   const minsEl = document.querySelector("#countdown-mins");
   const secsEl = document.querySelector("#countdown-secs");
-  if (!bannerEl) return;
 
   if (promoCountdownInterval) {
     window.clearInterval(promoCountdownInterval);
@@ -48,18 +90,22 @@ async function initPromoCountdown() {
     subtitle: "",
     endsAt: ""
   };
+  let fullCfg = null;
 
   try {
     const res = await fetch(new URL("../data/store-config.json", import.meta.url), { cache: "no-cache" });
     if (res.ok) {
-      const cfg = await res.json();
-      if (cfg?.promoBanner && typeof cfg.promoBanner === "object") {
-        promoCfg = { ...promoCfg, ...cfg.promoBanner };
+      fullCfg = await res.json();
+      if (fullCfg?.promoBanner && typeof fullCfg.promoBanner === "object") {
+        promoCfg = { ...promoCfg, ...fullCfg.promoBanner };
       }
     }
   } catch {
     // Keep defaults if config is unreachable
   }
+
+  syncSpotlightCard(fullCfg);
+  if (!bannerEl) return;
 
   if (promoCfg.enabled === false) {
     bannerEl.hidden = true;
