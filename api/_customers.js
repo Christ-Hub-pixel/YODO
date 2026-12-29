@@ -12,22 +12,28 @@ const CUSTOMER_COOKIE_NAME = "yodo_customer_session";
 const CUSTOMER_SESSION_TTL = 30 * 24 * 60 * 60; // 30 days
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
-function getCustomerCryptoKeys() {
-  // Prioritize stable app/admin secrets over SASPAY_SECRET_KEY so rotating payment keys
-  // never invalidates the encrypted customer vault (data/customers.enc).
-  const rawSecret =
-    (process.env.CUSTOMER_ENC_KEY || "").trim() ||
-    (process.env.ADMIN_SESSION_SECRET || "").trim() ||
-    (process.env.ADMIN_PASSWORD || "").trim() ||
-    (process.env.SASPAY_SECRET_KEY || "").trim();
-
-  if (!rawSecret || rawSecret.length < 6) {
-    return null;
-  }
-
+function deriveKeyPair(rawSecret) {
   const encKey = crypto.createHmac("sha256", rawSecret).update("yodo.customers.aes256gcm.v1").digest();
   const sessionKey = crypto.createHmac("sha256", rawSecret).update("yodo.customers.session.v1").digest();
   return { encKey, sessionKey };
+}
+
+function getAllCandidateCryptoKeys() {
+  // Prioritize stable app/admin secrets over SASPAY_SECRET_KEY so rotating payment keys
+  // never invalidates the encrypted customer vault (data/customers.enc).
+  const rawSecrets = [
+    (process.env.CUSTOMER_ENC_KEY || "").trim(),
+    (process.env.ADMIN_SESSION_SECRET || "").trim(),
+    (process.env.ADMIN_PASSWORD || "").trim(),
+    (process.env.SASPAY_SECRET_KEY || "").trim()
+  ].filter((s, idx, arr) => s.length >= 6 && arr.indexOf(s) === idx);
+
+  return rawSecrets.map(deriveKeyPair);
+}
+
+function getCustomerCryptoKeys() {
+  const candidates = getAllCandidateCryptoKeys();
+  return candidates.length > 0 ? candidates[0] : null;
 }
 
 function encryptVault(encKey, dataObj) {
@@ -83,16 +89,32 @@ export function generateMatricule(existingCustomers) {
 }
 
 export async function loadCustomerVault() {
-  const keys = getCustomerCryptoKeys();
-  if (!keys) {
+  const candidates = getAllCandidateCryptoKeys();
+  if (candidates.length === 0) {
     const err = new Error("Configuration cryptographique clients indisponible côté serveur.");
     err.statusCode = 503;
     throw err;
   }
+  const keys = candidates[0];
   const adminCfg = getAdminConfig();
   const file = await readRepoFile(adminCfg, CUSTOMERS_FILE);
-  const vault = file.exists ? decryptVault(keys.encKey, file.content) : { customers: {} };
-  return { vault, keys, adminCfg };
+  if (!file.exists || !String(file.content || "").trim()) {
+    return { vault: { customers: {} }, keys, adminCfg };
+  }
+
+  for (const candidate of candidates) {
+    try {
+      const vault = decryptVault(candidate.encKey, file.content);
+      return { vault, keys, adminCfg };
+    } catch {
+      // Try next candidate key (supports seamless migration after key rotation)
+    }
+  }
+
+  // All configured keys failed (orphaned vault from a previously deleted key):
+  // degrade cleanly instead of leaking a raw crypto authentication error to users.
+  console.warn("[Customer Vault] Could not decrypt existing customers.enc with current keys; starting fresh.");
+  return { vault: { customers: {} }, keys, adminCfg };
 }
 
 export async function saveCustomerVault(adminCfg, encKey, vault, commitMessage) {

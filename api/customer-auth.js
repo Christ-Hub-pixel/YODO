@@ -124,9 +124,57 @@ export default async function handler(req, res) {
   const action = String(body?.action || "login").trim().toLowerCase();
 
   try {
-    const { vault, keys, adminCfg } = await loadCustomerVault();
+    if (action === "login") {
+      const identifier = String(body?.identifier || body?.email || "").trim();
+      const password = String(body?.password || "");
+      if (!identifier || !password) {
+        return res.status(400).json({ error: "Saisissez votre e-mail (ou matricule) et votre mot de passe." });
+      }
+
+      // Seamless Admin login from /pages/compte.html FIRST (before loading customer vault)
+      const adminCfgDirect = getAdminConfig();
+      if (adminCfgDirect.configured) {
+        const normalizeName = (val) =>
+          String(val || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .toLowerCase();
+        if (
+          verifyPasswordConstantTime(normalizeName(identifier), normalizeName(adminCfgDirect.adminName)) &&
+          verifyPasswordConstantTime(password, adminCfgDirect.password)
+        ) {
+          res.setHeader("Set-Cookie", createAdminSessionCookie(req, adminCfgDirect.signingKey));
+          return res.status(200).json({
+            authenticated: true,
+            role: "admin",
+            redirectTo: "admin.html"
+          });
+        }
+      }
+
+      const { vault, keys } = await loadCustomerVault();
+      const lowerId = identifier.toLowerCase();
+      const upperId = identifier.toUpperCase();
+      const customer =
+        vault.customers[lowerId] ||
+        Object.values(vault.customers).find((c) => c.matricule === upperId) ||
+        null;
+
+      if (!customer || !verifyCustomerPassword(password, customer.passwordHash)) {
+        return res.status(401).json({ error: "Identifiant ou mot de passe incorrect." });
+      }
+
+      res.setHeader("Set-Cookie", createCustomerSessionCookie(req, keys.sessionKey, customer));
+      return res.status(200).json({
+        authenticated: true,
+        customer: toPublicCustomer(customer)
+      });
+    }
 
     if (action === "register") {
+      const { vault, keys, adminCfg } = await loadCustomerVault();
       const validated = validateCustomerInput({
         name: body.name,
         email: body.email,
@@ -160,54 +208,6 @@ export default async function handler(req, res) {
       return res.status(201).json({
         authenticated: true,
         customer: toPublicCustomer(newCustomer)
-      });
-    }
-
-    if (action === "login") {
-      const identifier = String(body?.identifier || body?.email || "").trim();
-      const password = String(body?.password || "");
-      if (!identifier || !password) {
-        return res.status(400).json({ error: "Saisissez votre e-mail (ou matricule) et votre mot de passe." });
-      }
-
-      // Seamless Admin login from /pages/compte.html -> sets HttpOnly admin cookie and redirects to admin.html
-      const adminCfg = getAdminConfig();
-      if (adminCfg.configured) {
-        const normalizeName = (val) =>
-          String(val || "")
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/\s+/g, " ")
-            .trim()
-            .toLowerCase();
-        if (
-          verifyPasswordConstantTime(normalizeName(identifier), normalizeName(adminCfg.adminName)) &&
-          verifyPasswordConstantTime(password, adminCfg.password)
-        ) {
-          res.setHeader("Set-Cookie", createAdminSessionCookie(req, adminCfg.signingKey));
-          return res.status(200).json({
-            authenticated: true,
-            role: "admin",
-            redirectTo: "admin.html"
-          });
-        }
-      }
-
-      const lowerId = identifier.toLowerCase();
-      const upperId = identifier.toUpperCase();
-      const customer =
-        vault.customers[lowerId] ||
-        Object.values(vault.customers).find((c) => c.matricule === upperId) ||
-        null;
-
-      if (!customer || !verifyCustomerPassword(password, customer.passwordHash)) {
-        return res.status(401).json({ error: "Identifiant ou mot de passe incorrect." });
-      }
-
-      res.setHeader("Set-Cookie", createCustomerSessionCookie(req, keys.sessionKey, customer));
-      return res.status(200).json({
-        authenticated: true,
-        customer: toPublicCustomer(customer)
       });
     }
 
