@@ -41,7 +41,7 @@
     "ctaLabel": "VOIR LA PIÈCE"
   },
   "ticker": {
-    "enabled": true,
+    "enabled": false,
     "items": [
       "Nos créations. Votre style.",
       "T-shirts 10 000 F CFA",
