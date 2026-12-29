@@ -1,20 +1,112 @@
 import { PRODUCTS } from "./products.js";
 import { readCart } from "./cart-store.js";
 
+const isInPagesDir = window.location.pathname.includes("/pages/");
+const currentFile = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+
+function pageHref(fileName) {
+  if (fileName === "index.html") return isInPagesDir ? "../index.html" : "index.html";
+  if (fileName.startsWith("index.html#")) {
+    return isInPagesDir ? `../${fileName}` : fileName.replace(/^index\.html/, "");
+  }
+  return isInPagesDir ? fileName : `pages/${fileName}`;
+}
+
+function normalizeNavigation() {
+  const mainNav = document.querySelector("#main-nav");
+  if (!mainNav) return;
+
+  const navItems = [
+    { label: "Boutique", file: "boutique.html" },
+    { label: "Homme", file: "homme.html" },
+    { label: "Femme", file: "femme.html" },
+    { label: "Suivi", file: "suivi.html" },
+    { label: "À propos", file: "index.html#histoire" }
+  ];
+
+  const links = navItems.map((item) => {
+    const a = document.createElement("a");
+    a.href = pageHref(item.file);
+    a.textContent = item.label;
+    if (currentFile === item.file) {
+      a.setAttribute("aria-current", "page");
+    }
+    return a;
+  });
+
+  // Mobile-only quick access links inside the collapsed drawer
+  const mobileAccount = document.createElement("a");
+  mobileAccount.href = pageHref("compte.html");
+  mobileAccount.className = "nav-mobile-only";
+  mobileAccount.textContent = "Mon compte / Connexion";
+  if (currentFile === "compte.html") mobileAccount.setAttribute("aria-current", "page");
+
+  const mobileCart = document.createElement("a");
+  mobileCart.href = pageHref("panier.html");
+  mobileCart.className = "nav-mobile-only";
+  mobileCart.textContent = "Mon panier";
+  if (currentFile === "panier.html") mobileCart.setAttribute("aria-current", "page");
+
+  mainNav.replaceChildren(...links, mobileAccount, mobileCart);
+}
+
+function normalizeFooterLinks() {
+  const footerLinks = document.querySelector(".footer-links");
+  if (!footerLinks) return;
+
+  const items = [
+    { label: "Boutique", file: "boutique.html" },
+    { label: "Homme", file: "homme.html" },
+    { label: "Femme", file: "femme.html" },
+    { label: "Mon compte", file: "compte.html" },
+    { label: "Suivre ma commande", file: "suivi.html" },
+    { label: "Panier", file: "panier.html" },
+    { label: "Confidentialité & CGV", file: "confidentialite.html" }
+  ];
+
+  const existingSocials = [...footerLinks.querySelectorAll("a[data-social]")];
+  const baseLinks = items.map((item) => {
+    const a = document.createElement("a");
+    a.href = pageHref(item.file);
+    a.textContent = item.label;
+    return a;
+  });
+
+  footerLinks.replaceChildren(...baseLinks, ...existingSocials);
+}
+
+normalizeNavigation();
+normalizeFooterLinks();
+
 const menuToggle = document.querySelector(".menu-toggle");
 const mainNav = document.querySelector("#main-nav");
 
+function closeMenu() {
+  if (!menuToggle || !mainNav) return;
+  menuToggle.setAttribute("aria-expanded", "false");
+  mainNav.classList.remove("is-open");
+}
+
 if (menuToggle && mainNav) {
-  menuToggle.addEventListener("click", () => {
+  menuToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
     const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
     menuToggle.setAttribute("aria-expanded", String(!isOpen));
     mainNav.classList.toggle("is-open", !isOpen);
   });
   mainNav.addEventListener("click", (event) => {
     if (event.target instanceof HTMLAnchorElement) {
-      menuToggle.setAttribute("aria-expanded", "false");
-      mainNav.classList.remove("is-open");
+      closeMenu();
     }
+  });
+  document.addEventListener("click", (event) => {
+    if (!mainNav.classList.contains("is-open")) return;
+    if (!mainNav.contains(event.target) && !menuToggle.contains(event.target)) {
+      closeMenu();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu();
   });
 }
 
@@ -74,16 +166,7 @@ async function syncStorefrontFromConfig() {
       }
     }
 
-    // Legal & Privacy link in footer on all pages (PLCC / ARTCI compliance)
-    if (footerLinks && !footerLinks.querySelector('a[href*="confidentialite.html"]')) {
-      const isInPagesDir = window.location.pathname.includes("/pages/");
-      const legalLink = document.createElement("a");
-      legalLink.href = isInPagesDir ? "confidentialite.html" : "pages/confidentialite.html";
-      legalLink.textContent = "Confidentialité & CGV";
-      footerLinks.append(legalLink);
-    }
-
-    // Social links in footer
+    // Social links in footer (after footerLinks is normalized)
     const footerLinks = document.querySelector(".footer-links");
     if (footerLinks && cfg?.socials) {
       const socialEntries = [
@@ -130,22 +213,47 @@ async function syncStorefrontFromConfig() {
 
 syncStorefrontFromConfig();
 
+function createUserIconSvg() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "14");
+  svg.setAttribute("height", "14");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("aria-hidden", "true");
+  const head = document.createElementNS(ns, "circle");
+  head.setAttribute("cx", "12");
+  head.setAttribute("cy", "8");
+  head.setAttribute("r", "4");
+  const body = document.createElementNS(ns, "path");
+  body.setAttribute("d", "M4 20c1.6-3.8 5-5.5 8-5.5s6.4 1.7 8 5.5");
+  svg.append(head, body);
+  return svg;
+}
+
 async function injectHeaderAccountLink() {
   const header = document.querySelector(".site-header");
   const cartTrigger = header?.querySelector(".cart-trigger");
   if (!header || !cartTrigger || header.querySelector(".header-account-link")) return;
-
-  const isInPagesDir = window.location.pathname.includes("/pages/");
-  const accountHref = isInPagesDir ? "compte.html" : "pages/compte.html";
 
   const actionsWrap = document.createElement("div");
   actionsWrap.className = "header-actions";
 
   const link = document.createElement("a");
   link.className = "header-account-link";
-  link.href = accountHref;
+  if (currentFile === "compte.html") {
+    link.classList.add("is-current");
+    link.setAttribute("aria-current", "page");
+  }
+  link.href = pageHref("compte.html");
   link.setAttribute("aria-label", "Mon compte client YODO");
-  link.textContent = "Compte";
+
+  const labelSpan = document.createElement("span");
+  labelSpan.className = "header-account-text";
+  labelSpan.textContent = "Compte";
+  link.append(createUserIconSvg(), labelSpan);
 
   cartTrigger.parentNode.insertBefore(actionsWrap, cartTrigger);
   actionsWrap.append(link, cartTrigger);
@@ -159,9 +267,14 @@ async function injectHeaderAccountLink() {
     if (!res.ok) return;
     const data = await res.json();
     if (data?.authenticated && data.customer?.matricule) {
-      link.textContent = data.customer.matricule;
+      const firstName = String(data.customer.name || "").trim().split(/\s+/)[0];
+      labelSpan.textContent = firstName || data.customer.matricule;
       link.classList.add("is-logged-in");
       link.setAttribute("aria-label", `Mon compte ${data.customer.matricule}`);
+      const dot = document.createElement("span");
+      dot.className = "header-account-dot";
+      dot.setAttribute("aria-hidden", "true");
+      link.prepend(dot);
     }
   } catch {
     // Keep default "Compte" label

@@ -60,6 +60,7 @@ const promoListEl = document.querySelector("#admin-promo-list");
 const newPromoCodeInput = document.querySelector("#new-promo-code");
 const newPromoPercentInput = document.querySelector("#new-promo-percent");
 const addPromoBtn = document.querySelector("#add-promo-btn");
+const stopCountdownNowBtn = document.querySelector("#stop-countdown-now-btn");
 const settingsForm = document.querySelector("#admin-settings-form");
 const announcementInput = document.querySelector("#cfg-announcement");
 const announcementPreview = document.querySelector("#cfg-announcement-preview");
@@ -591,6 +592,30 @@ function renderPromosAndSettings() {
 
   document.querySelector("#cfg-maint-enabled").checked = Boolean(cfg.maintenance?.enabled);
   document.querySelector("#cfg-maint-message").value = cfg.maintenance?.message || "";
+
+  const pb = cfg.promoBanner || {};
+  const pbEnabledEl = document.querySelector("#cfg-promo-banner-enabled");
+  const pbCountdownEl = document.querySelector("#cfg-promo-countdown-enabled");
+  const pbTitleEl = document.querySelector("#cfg-promo-banner-title");
+  const pbSubEl = document.querySelector("#cfg-promo-banner-subtitle");
+  const pbEndsEl = document.querySelector("#cfg-promo-banner-ends-at");
+  if (pbEnabledEl) pbEnabledEl.checked = pb.enabled !== false;
+  if (pbCountdownEl) pbCountdownEl.checked = pb.countdownEnabled !== false;
+  if (pbTitleEl) pbTitleEl.value = pb.title || "YODO DROP";
+  if (pbSubEl) pbSubEl.value = pb.subtitle || "T-SHIRTS 10 000 F · MANCHES LONGUES 15 000 F";
+  if (pbEndsEl) {
+    if (pb.endsAt && Number.isFinite(Date.parse(pb.endsAt))) {
+      const d = new Date(pb.endsAt);
+      const localIso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      pbEndsEl.value = localIso;
+    } else {
+      pbEndsEl.value = "";
+    }
+  }
+  if (stopCountdownNowBtn) {
+    const isRunning = pb.enabled !== false && pb.countdownEnabled !== false;
+    stopCountdownNowBtn.textContent = isRunning ? "Stopper le compteur maintenant" : "Relancer le compteur";
+  }
 
   const promos = Array.isArray(cfg.promoCodes) ? cfg.promoCodes : [];
   promoListEl.replaceChildren(
@@ -1165,6 +1190,20 @@ async function saveStoreConfig() {
     maintenance: {
       enabled: document.querySelector("#cfg-maint-enabled").checked,
       message: document.querySelector("#cfg-maint-message").value.trim()
+    },
+    promoBanner: {
+      enabled: document.querySelector("#cfg-promo-banner-enabled")?.checked !== false,
+      countdownEnabled: document.querySelector("#cfg-promo-countdown-enabled")?.checked !== false,
+      title: document.querySelector("#cfg-promo-banner-title")?.value.trim() || "YODO DROP",
+      subtitle:
+        document.querySelector("#cfg-promo-banner-subtitle")?.value.trim() ||
+        "T-SHIRTS 10 000 F · MANCHES LONGUES 15 000 F",
+      endsAt: (() => {
+        const rawEnd = document.querySelector("#cfg-promo-banner-ends-at")?.value?.trim() || "";
+        if (!rawEnd) return "";
+        const ts = Date.parse(rawEnd);
+        return Number.isFinite(ts) ? new Date(ts).toISOString() : "";
+      })()
     }
   };
 
@@ -1187,6 +1226,28 @@ promosForm?.addEventListener("submit", async (e) => {
     await saveStoreConfig();
   } catch (err) {
     showToast(err.message, "error");
+  }
+});
+
+stopCountdownNowBtn?.addEventListener("click", async () => {
+  const pbEnabledEl = document.querySelector("#cfg-promo-banner-enabled");
+  const pbCountdownEl = document.querySelector("#cfg-promo-countdown-enabled");
+  if (!pbCountdownEl) return;
+  const currentlyActive = (pbEnabledEl ? pbEnabledEl.checked : true) && pbCountdownEl.checked;
+  if (currentlyActive) {
+    pbCountdownEl.checked = false;
+  } else {
+    if (pbEnabledEl) pbEnabledEl.checked = true;
+    pbCountdownEl.checked = true;
+  }
+  stopCountdownNowBtn.disabled = true;
+  try {
+    await saveStoreConfig();
+    showToast(currentlyActive ? "Compteur de promo stoppé !" : "Compteur de promo réactivé !");
+  } catch (err) {
+    showToast(err.message, "error");
+  } finally {
+    stopCountdownNowBtn.disabled = false;
   }
 });
 

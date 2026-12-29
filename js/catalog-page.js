@@ -24,17 +24,78 @@ let activeCategory = "all";
 const visualClasses = ["visual-stone", "visual-fog", "visual-slate", "visual-ash"];
 
 /**
- * Live BlackMoneyStacks-style promo countdown timer (H / MIN / SEC).
+ * Admin-controlled promo banner & countdown timer (H / MIN / SEC).
  */
-function initPromoCountdown() {
+let promoCountdownInterval = null;
+
+async function initPromoCountdown() {
+  const bannerEl = document.querySelector(".bms-promo-banner");
+  const countdownEl = document.querySelector(".bms-countdown");
   const hoursEl = document.querySelector("#countdown-hours");
   const minsEl = document.querySelector("#countdown-mins");
   const secsEl = document.querySelector("#countdown-secs");
-  if (!hoursEl || !minsEl || !secsEl) return;
+  if (!bannerEl) return;
+
+  if (promoCountdownInterval) {
+    window.clearInterval(promoCountdownInterval);
+    promoCountdownInterval = null;
+  }
+
+  let promoCfg = {
+    enabled: true,
+    countdownEnabled: true,
+    title: "",
+    subtitle: "",
+    endsAt: ""
+  };
+
+  try {
+    const res = await fetch(new URL("../data/store-config.json", import.meta.url), { cache: "no-cache" });
+    if (res.ok) {
+      const cfg = await res.json();
+      if (cfg?.promoBanner && typeof cfg.promoBanner === "object") {
+        promoCfg = { ...promoCfg, ...cfg.promoBanner };
+      }
+    }
+  } catch {
+    // Keep defaults if config is unreachable
+  }
+
+  if (promoCfg.enabled === false) {
+    bannerEl.hidden = true;
+    return;
+  }
+  bannerEl.hidden = false;
+
+  const titleEl = bannerEl.querySelector(".bms-promo-copy strong");
+  const subtitleEl = bannerEl.querySelector(".bms-promo-copy span");
+  if (titleEl && promoCfg.title) titleEl.textContent = promoCfg.title;
+  if (subtitleEl && promoCfg.subtitle) subtitleEl.textContent = promoCfg.subtitle;
+
+  if (!countdownEl || !hoursEl || !minsEl || !secsEl || promoCfg.countdownEnabled === false) {
+    if (countdownEl) countdownEl.hidden = true;
+    bannerEl.classList.add("is-no-countdown");
+    return;
+  }
+
+  const fixedDeadline = promoCfg.endsAt ? Date.parse(promoCfg.endsAt) : NaN;
+  const hasFixedDeadline = Number.isFinite(fixedDeadline);
+
+  if (hasFixedDeadline && fixedDeadline <= Date.now()) {
+    countdownEl.hidden = true;
+    bannerEl.classList.add("is-no-countdown");
+    return;
+  }
+
+  countdownEl.hidden = false;
+  bannerEl.classList.remove("is-no-countdown");
 
   const storageKey = "yodo_drop_deadline_v1";
-  let deadline = Number(window.localStorage?.getItem(storageKey) || 0);
-  if (!deadline || deadline <= Date.now()) {
+  let deadline = hasFixedDeadline
+    ? fixedDeadline
+    : Number(window.localStorage?.getItem(storageKey) || 0);
+
+  if (!hasFixedDeadline && (!deadline || deadline <= Date.now())) {
     deadline = Date.now() + (21 * 3600 + 17 * 60 + 45) * 1000;
     try {
       window.localStorage?.setItem(storageKey, String(deadline));
@@ -44,6 +105,15 @@ function initPromoCountdown() {
   const tick = () => {
     let remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
     if (remaining === 0) {
+      if (hasFixedDeadline) {
+        countdownEl.hidden = true;
+        bannerEl.classList.add("is-no-countdown");
+        if (promoCountdownInterval) {
+          window.clearInterval(promoCountdownInterval);
+          promoCountdownInterval = null;
+        }
+        return;
+      }
       deadline = Date.now() + 24 * 3600 * 1000;
       remaining = 24 * 3600;
     }
@@ -56,7 +126,7 @@ function initPromoCountdown() {
   };
 
   tick();
-  window.setInterval(tick, 1000);
+  promoCountdownInterval = window.setInterval(tick, 1000);
 }
 
 function createProductCard(product, index) {

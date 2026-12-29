@@ -298,6 +298,39 @@
 
             <div class="admin-divider"></div>
 
+            <div class="admin-upload-head">
+              <h3>Bandeau &amp; Compteur de promo (Boutique)</h3>
+              <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" id="stop-countdown-now-btn">
+                Stopper le compteur maintenant
+              </button>
+            </div>
+            <div class="admin-maintenance-box">
+              <label class="admin-switch-row">
+                <input type="checkbox" id="cfg-promo-banner-enabled" checked>
+                <span><strong>Afficher le bandeau promo</strong> sur les pages Boutique, Homme et Streetwear</span>
+              </label>
+              <label class="admin-switch-row">
+                <input type="checkbox" id="cfg-promo-countdown-enabled" checked>
+                <span><strong>Activer le compteur à rebours (H / MIN / SEC)</strong> — décochez pour arrêter et masquer le chrono</span>
+              </label>
+              <div class="admin-form-grid">
+                <label class="admin-field">
+                  <span>Titre du bandeau promo</span>
+                  <input type="text" id="cfg-promo-banner-title" maxlength="60" placeholder="YODO DROP">
+                </label>
+                <label class="admin-field">
+                  <span>Fin automatique du compteur (optionnel)</span>
+                  <input type="datetime-local" id="cfg-promo-banner-ends-at">
+                </label>
+                <label class="admin-field admin-field-span2">
+                  <span>Sous-titre / message promo</span>
+                  <input type="text" id="cfg-promo-banner-subtitle" maxlength="120" placeholder="T-SHIRTS 10 000 F · MANCHES LONGUES 15 000 F">
+                </label>
+              </div>
+            </div>
+
+            <div class="admin-divider"></div>
+
             <h3>Codes promo actifs</h3>
             <div class="admin-promo-list" id="admin-promo-list"></div>
 

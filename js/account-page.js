@@ -59,6 +59,8 @@ function setAuthMode(mode) {
   tabLoginBtn.setAttribute("aria-selected", String(!isRegister));
   registerForm.hidden = !isRegister;
   loginForm.hidden = isRegister;
+  if (regFeedback) regFeedback.textContent = "";
+  if (loginFeedback) loginFeedback.textContent = "";
 
   const headingEl = document.querySelector("#account-auth-heading");
   const subEl = document.querySelector("#account-auth-sub");

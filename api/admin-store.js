@@ -207,13 +207,44 @@ function validateAndNormalizeStoreConfig(raw) {
       "Nouveau drop YODO en préparation. La boutique rouvre très bientôt !"
   };
 
+  const promoBannerRaw = raw?.promoBanner || {};
+  let endsAt = "";
+  if (typeof promoBannerRaw.endsAt === "string" && promoBannerRaw.endsAt.trim()) {
+    const parsedEnd = Date.parse(promoBannerRaw.endsAt.trim());
+    if (Number.isFinite(parsedEnd)) {
+      endsAt = new Date(parsedEnd).toISOString();
+    }
+  }
+  const promoBanner = {
+    enabled: promoBannerRaw.enabled !== false,
+    countdownEnabled: promoBannerRaw.countdownEnabled !== false,
+    title: sanitizePlainText(promoBannerRaw.title, 60) || "YODO DROP",
+    subtitle:
+      sanitizePlainText(promoBannerRaw.subtitle, 120) ||
+      "T-SHIRTS 10 000 F · MANCHES LONGUES 15 000 F",
+    endsAt
+  };
+
+  const clampRate = (val, fallback) => {
+    const n = Number(val);
+    return Number.isFinite(n) && n >= 0 && n <= 15 ? Math.round(n * 100) / 100 : fallback;
+  };
+  const clampFixed = (val, fallback) => {
+    const n = Math.round(Number(val));
+    return Number.isSafeInteger(n) && n >= 0 && n <= 5000 ? n : fallback;
+  };
+
   return {
     announcement: announcement || "YODO Clothing Brand ✳ Paiement Mobile Money sécurisé",
     whatsappPrimary: cleanPhone(raw?.whatsappPrimary, "2250708924626"),
     whatsappSecondary: cleanPhone(raw?.whatsappSecondary, "2250504802922"),
     freeShippingThreshold,
+    paymentFeePercent: clampRate(raw?.paymentFeePercent, 3.4),
+    paymentFeeFixed: clampFixed(raw?.paymentFeeFixed, 100),
+    djamoFeePercent: clampRate(raw?.djamoFeePercent, 3.0),
     deliveryZones,
     promoCodes: promoCodes.slice(0, 20),
+    promoBanner,
     hero,
     socials,
     maintenance
