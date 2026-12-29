@@ -13,11 +13,13 @@ const CUSTOMER_SESSION_TTL = 30 * 24 * 60 * 60; // 30 days
 const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
 function getCustomerCryptoKeys() {
+  // Prioritize stable app/admin secrets over SASPAY_SECRET_KEY so rotating payment keys
+  // never invalidates the encrypted customer vault (data/customers.enc).
   const rawSecret =
     (process.env.CUSTOMER_ENC_KEY || "").trim() ||
-    (process.env.SASPAY_SECRET_KEY || "").trim() ||
     (process.env.ADMIN_SESSION_SECRET || "").trim() ||
-    (process.env.ADMIN_PASSWORD || "").trim();
+    (process.env.ADMIN_PASSWORD || "").trim() ||
+    (process.env.SASPAY_SECRET_KEY || "").trim();
 
   if (!rawSecret || rawSecret.length < 6) {
     return null;
