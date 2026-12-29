@@ -5,7 +5,7 @@
   "freeShippingThreshold": 1450,
   "paymentFeePercent": 3.4,
   "paymentFeeFixed": 100,
-  "djamoFeePercent": 3.0,
+  "djamoFeePercent": 3,
   "deliveryZones": {
     "abidjan": {
       "label": "Livraison Abidjan (24h)",
